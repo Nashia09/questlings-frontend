@@ -261,6 +261,41 @@ button {
   text-decoration: none;
 }
 
+.main-nav {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+  margin-left: 16px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font-weight: 800;
+  transition: background-color var(--fast), color var(--fast);
+}
+
+.nav-link:hover {
+  background: var(--primary-soft);
+  color: var(--ink);
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary-depth);
+}
+
+.nav-short {
+  display: none;
+}
+
 .cart-button {
   min-height: 48px;
 }
@@ -341,6 +376,166 @@ button {
 .hero-tile:nth-child(1) { left: 0;   top: 24px; transform: rotate(-6deg); }
 .hero-tile:nth-child(2) { left: 23%; top: 0;    transform: rotate(3deg); z-index: 1; }
 .hero-tile:nth-child(3) { right: 0;  top: 40px; transform: rotate(8deg); }
+
+/* ---------- Discover controls: search, teacher, skill worlds ---------- */
+
+.discover-bar {
+  display: grid;
+  gap: 16px;
+}
+
+.discover-bar .select {
+  width: 100%;
+}
+
+.search-field {
+  position: relative;
+}
+
+.search-field .search-input {
+  padding-left: 46px;
+  padding-right: 46px;
+  font-weight: 600;
+}
+
+.search-input::-webkit-search-cancel-button {
+  display: none; /* we draw our own clear button */
+}
+
+.search-icon,
+.search-status {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-icon { left: 18px; }
+.search-status { right: 18px; color: var(--primary); }
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+
+.search-clear:hover {
+  background: var(--primary-soft);
+  color: var(--ink);
+}
+
+.world-selector {
+  display: flex;
+  gap: 12px;
+  margin: 24px -16px;
+  padding: 4px 16px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.world-selector::-webkit-scrollbar {
+  display: none;
+}
+
+.world-option {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 2px;
+  width: 148px;
+  padding: 10px 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  scroll-snap-align: start;
+  transition: border-color var(--fast), background-color var(--fast), transform var(--fast), box-shadow var(--fast);
+}
+
+.world-option img {
+  width: 96px;
+  height: 72px;
+  transition: transform var(--medium);
+}
+
+.world-option:hover {
+  border-color: var(--border-strong);
+}
+
+.world-option:hover img {
+  transform: translateY(-3px);
+}
+
+.world-option[aria-pressed="true"] {
+  border-color: var(--world-ink, var(--primary));
+  background: var(--world-bg, var(--primary-soft));
+  box-shadow: 0 3px 0 var(--world-ink, var(--primary));
+}
+
+.world-all { --world-bg: var(--primary-soft); --world-ink: var(--primary); }
+
+.world-option-name {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.world-option-count {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-chips li:not(.filter-clear) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-depth);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.filter-chips button:not(.text-link) {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+
+.filter-chips button:not(.text-link):hover {
+  background: rgba(70, 54, 168, 0.12);
+}
+
+.filter-clear .text-link {
+  font-size: 14px;
+}
 
 /* ---------- Toolbar: heading, result count, sorting ---------- */
 
@@ -566,6 +761,12 @@ button {
   margin-top: 10px;
 }
 
+.details-link {
+  align-self: center;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
 /* Loading placeholders keep the grid the same size as the real cards. */
 .skeleton .lesson-art,
 .skeleton-line {
@@ -633,6 +834,211 @@ button {
   color: var(--muted);
   font-weight: 600;
   text-align: center;
+}
+
+/* ---------- Teachers page ---------- */
+
+.teacher-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teacher-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  height: 100%;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at 72px 72px, var(--world-bg) 0 64px, transparent 65px),
+    var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.teacher-avatar {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 8px;
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: var(--shadow-card);
+}
+
+.teacher-card h2 {
+  font-size: 24px;
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-chips li {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.teacher-bio {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.teacher-card .btn {
+  margin-top: auto;
+}
+
+/* ---------- Lesson details pop-up ---------- */
+
+body:has(.details-dialog[open]) {
+  overflow: hidden;
+}
+
+.details-dialog {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(37, 35, 58, 0.25);
+  overflow: auto;
+}
+
+.details-dialog[open] {
+  animation: dialog-in var(--medium) ease-out;
+}
+
+.details-dialog::backdrop {
+  background: rgba(37, 35, 58, 0.45);
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
+.details-inner {
+  position: relative;
+  display: grid;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: 18px;
+}
+
+.dialog-close:hover {
+  background: var(--canvas);
+}
+
+.details-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+}
+
+.details-title {
+  font-size: 28px;
+}
+
+.details-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.details-facts > div {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--canvas);
+}
+
+.details-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.details-facts dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.details-facts .fact-highlight {
+  background: var(--world-bg, var(--primary-soft));
+}
+
+.details-facts .fact-highlight dt {
+  color: var(--world-ink, var(--primary-depth));
+}
+
+.fact-note {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details-teacher {
+  display: flex;
+  gap: 14px;
+  margin: 8px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.details-teacher img {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.details-teacher-name {
+  font-weight: 800;
+}
+
+.details-teacher-bio {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.details-teacher .text-link {
+  font-size: 14px;
 }
 
 /* ---------- Cart page ---------- */
@@ -926,6 +1332,15 @@ button {
   .lesson-grid { grid-template-columns: repeat(2, 1fr); }
   .cart-item { grid-template-columns: 120px 1fr; }
   .cart-item img { width: 120px; height: 90px; }
+  .discover-bar { grid-template-columns: minmax(0, 1fr) 260px; }
+  .world-selector { margin-inline: -24px; padding-inline: 24px; }
+  .teacher-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 760px) {
+  .details-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .details-art { aspect-ratio: auto; min-height: 100%; }
+  .details-body { padding: 32px 32px 28px; }
 }
 
 @media (min-width: 860px) {
@@ -946,6 +1361,9 @@ button {
 
 @media (min-width: 1024px) {
   .lesson-grid { grid-template-columns: repeat(3, 1fr); }
+  .teacher-grid { grid-template-columns: repeat(3, 1fr); }
+  .world-selector { display: grid; grid-template-columns: repeat(6, 1fr); margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .world-option { width: auto; }
 }
 
 /* Phones: keep the first activities close to the top of the screen. */
@@ -956,6 +1374,26 @@ button {
   .sort-controls { display: grid; width: 100%; }
   .select { width: 100%; }
   .segmented button { flex: 1; justify-content: center; }
+
+  /* Header: logo + cart on top, the two page links underneath. */
+  .header-inner { flex-wrap: wrap; gap: 6px 12px; min-height: 0; padding-block: 8px 6px; }
+  .main-nav { order: 3; width: 100%; margin: 0; }
+  .nav-link { flex: 1; justify-content: center; min-height: 40px; }
+  .nav-long { display: none; }
+  .nav-short { display: inline; }
+  .cart-button { min-height: 44px; }
+  html { scroll-padding-top: 120px; }
+
+  /* Details pop-up becomes a sheet that slides up from the bottom. */
+  .details-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92vh;
+    margin: auto 0 0;
+    border-radius: 28px 28px 0 0;
+  }
+  .details-art { aspect-ratio: 16 / 9; }
+  .details-body { padding: 20px 16px 24px; }
 }
 
 /* ---------- Reduced motion ---------- */
