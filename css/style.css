@@ -324,16 +324,6 @@ button {
 
 /* ---------- Hero ---------- */
 
-.hero {
-  padding-block: 40px 24px;
-}
-
-.hero-inner {
-  display: grid;
-  gap: 32px;
-  align-items: center;
-}
-
 .eyebrow {
   margin-bottom: 12px;
   color: var(--primary-depth);
@@ -343,25 +333,224 @@ button {
   text-transform: uppercase;
 }
 
-.hero h1 {
-  max-width: 13em;
-  font-size: 32px;
+.hero {
+  position: relative;
+  padding-block: 32px 64px;
+  overflow: hidden;
 }
 
-.lede {
-  max-width: 34em;
-  margin-top: 12px;
+/* A soft sky: coloured glows from each world blended over a pale lavender wash. */
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 65% at 78% 32%, rgba(101, 84, 217, 0.20), transparent 70%),
+    radial-gradient(40% 50% at 98% 88%, rgba(31, 167, 168, 0.16), transparent 70%),
+    radial-gradient(40% 50% at 52% 96%, rgba(255, 122, 89, 0.14), transparent 70%),
+    radial-gradient(45% 55% at 6% 8%, rgba(255, 215, 106, 0.28), transparent 70%),
+    linear-gradient(180deg, #F3EFFF 0%, var(--canvas) 100%);
+}
+
+.hero-inner {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-card);
+  color: var(--primary-depth);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.hero-eyebrow .fa {
+  color: #E0A800;
+}
+
+.hero-title {
+  isolation: isolate;
+  max-width: 11em;
+  margin-top: 20px;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.hero-highlight {
+  position: relative;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+/* A sunshine brush-stroke under the key word. */
+.hero-highlight::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -3%;
+  right: -3%;
+  bottom: 0.04em;
+  height: 0.32em;
+  border-radius: 999px;
+  background: var(--sun);
+  transform: rotate(-1.5deg);
+}
+
+.hero-lede {
+  max-width: 32em;
+  margin-top: 16px;
   color: var(--muted);
   font-size: 18px;
 }
 
-.hero .text-link {
-  margin-top: 20px;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
 }
 
-.hero-art {
+.btn-large {
+  min-height: 56px;
+  padding: 14px 24px;
+  border-radius: 18px;
+  font-size: 17px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-width: 560px;
+  margin: 28px 0 0;
+}
+
+.hero-stats div {
+  display: flex;
+  flex-direction: column-reverse; /* the number first, then its label */
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.hero-stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.hero-stats dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* The 3D archipelago */
+.hero-stage {
   position: relative;
-  height: 220px;
+  height: 360px;
+  margin-inline: -16px;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: scene-in 600ms ease-out;
+}
+
+@keyframes scene-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.island-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px 4px 12px;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(37, 35, 58, 0.14);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  will-change: transform;
+  transition: opacity var(--medium), background-color var(--fast), color var(--fast);
+}
+
+.island-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: var(--world-bg);
+  color: var(--world-ink);
+  font-size: 12px;
+}
+
+.island-label:hover,
+.island-label:focus-visible,
+.island-label.is-active {
+  background: var(--world-ink);
+  color: #fff;
+}
+
+.island-label:hover .island-count,
+.island-label:focus-visible .island-count,
+.island-label.is-active .island-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+/* Labels wait until the scene has placed them under their islands. */
+.hero-stage.is-loading .island-label,
+.hero-stage.is-loading .hero-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-hint {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity var(--medium);
+}
+
+/* Shown when WebGL or the three.js download isn't available */
+.hero-fallback {
+  position: absolute;
+  inset: 24px 24px 40px;
 }
 
 .hero-tile {
@@ -376,6 +565,17 @@ button {
 .hero-tile:nth-child(1) { left: 0;   top: 24px; transform: rotate(-6deg); }
 .hero-tile:nth-child(2) { left: 23%; top: 0;    transform: rotate(3deg); z-index: 1; }
 .hero-tile:nth-child(3) { right: 0;  top: 40px; transform: rotate(8deg); }
+
+/* A gentle wave into the page below */
+.hero-wave {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  color: var(--canvas);
+}
 
 /* ---------- Discover controls: search, teacher, skill worlds ---------- */
 
@@ -1333,6 +1533,7 @@ body:has(.details-dialog[open]) {
   .cart-item { grid-template-columns: 120px 1fr; }
   .cart-item img { width: 120px; height: 90px; }
   .discover-bar { grid-template-columns: minmax(0, 1fr) 260px; }
+  .hero-stats { grid-template-columns: repeat(4, 1fr); }
   .world-selector { margin-inline: -24px; padding-inline: 24px; }
   .teacher-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1344,10 +1545,10 @@ body:has(.details-dialog[open]) {
 }
 
 @media (min-width: 860px) {
-  .hero { padding-block: 56px 32px; }
-  .hero-inner { grid-template-columns: 1.15fr 1fr; }
-  .hero h1 { font-size: 48px; }
-  .hero-art { height: 240px; }
+  .hero { padding-block: 48px 80px; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; }
+  .hero-title { font-size: 58px; }
+  .hero-stage { height: 540px; margin-inline: 0 -24px; }
   .toolbar h2 { font-size: 32px; }
   .page-heading h1 { font-size: 32px; }
   .confirmation-card { padding: 48px; }
@@ -1369,8 +1570,17 @@ body:has(.details-dialog[open]) {
 /* Phones: keep the first activities close to the top of the screen. */
 @media (max-width: 639px) {
   .cart-kicker { display: none; }
-  .hero { padding-block: 28px 8px; }
-  .hero-art { display: none; }
+  .hero { padding-block: 24px 48px; }
+  .hero-title { font-size: 36px; }
+  .hero-lede { font-size: 17px; }
+  .hero-actions .btn { flex: 1 1 100%; }
+  .hero-actions .btn-secondary { display: none; } /* the header's Teachers tab is right above */
+  .hero-stats { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 20px; }
+  .hero-stats div { align-items: center; padding: 8px 4px; text-align: center; }
+  .hero-stats dd { font-size: 22px; }
+  .hero-stats dt { font-size: 11px; line-height: 1.25; }
+  .hero-stage { height: 320px; }
+  .island-label { font-size: 12px; padding-left: 10px; }
   .sort-controls { display: grid; width: 100%; }
   .select { width: 100%; }
   .segmented button { flex: 1; justify-content: center; }
