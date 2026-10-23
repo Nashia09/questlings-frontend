@@ -8,7 +8,7 @@ const LessonCard = {
     spacesLeft: { type: Number, required: true },
   },
 
-  emits: ['add'],
+  emits: ['add', 'details'],
 
   computed: {
     canAdd() {
@@ -57,6 +57,9 @@ const LessonCard = {
         <button type="button" class="btn btn-primary btn-block lesson-action" :disabled="!canAdd" @click="$emit('add', lesson)">
           <i v-if="canAdd" class="fa fa-plus" aria-hidden="true"></i>
           {{ buttonLabel }}<span class="visually-hidden">: {{ lesson.title }}</span>
+        </button>
+        <button type="button" class="text-link details-link" @click="$emit('details', lesson)">
+          View details<span class="visually-hidden"> for {{ lesson.title }}</span>
         </button>
       </div>
     </article>
