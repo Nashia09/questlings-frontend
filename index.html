@@ -28,6 +28,15 @@
           <span>Questlings</span>
         </a>
 
+        <nav class="main-nav" aria-label="Main">
+          <button type="button" class="nav-link" :aria-current="page === 'lessons' ? 'page' : null" @click="showPage('lessons')">
+            <i class="fa fa-compass" aria-hidden="true"></i> Explore
+          </button>
+          <button type="button" class="nav-link" :aria-current="page === 'teachers' ? 'page' : null" @click="showPage('teachers')">
+            <i class="fa fa-users" aria-hidden="true"></i> <span class="nav-long">Meet the teachers</span><span class="nav-short">Teachers</span>
+          </button>
+        </nav>
+
         <!-- Disabled until something is in the cart, except on the cart page so you can always get back. -->
         <button type="button" class="btn btn-primary cart-button" :disabled="cartCount === 0 && page !== 'cart'" @click="toggleCart">
           <template v-if="page === 'cart'">
@@ -37,13 +46,13 @@
             <i class="fa fa-shopping-bag" aria-hidden="true"></i>
             <span><span class="cart-kicker">Adventure Pack ·</span> Cart</span>
           </template>
-          <span class="cart-count">{{ cartCount }}<span class="visually-hidden"> {{ cartCount === 1 ? 'space' : 'spaces' }}</span></span>
+          <span class="cart-count">{{ cartCount }}<span class="visually-hidden">&nbsp;{{ cartCount === 1 ? 'space' : 'spaces' }}</span></span>
         </button>
       </div>
     </header>
 
     <main id="main">
-      <transition name="page" mode="out-in">
+      <transition name="page" mode="out-in" @after-enter="scrollToTarget">
 
         <!-- ===== Activities ===== -->
         <div v-if="page === 'lessons'" key="lessons">
@@ -66,10 +75,55 @@
           </section>
 
           <section id="activities" class="activities container" aria-labelledby="activities-heading">
+            <!-- Search and teacher are sent to the backend (GET /lessons?search=…&teacherId=…) -->
+            <div class="discover-bar">
+              <div>
+                <label class="field-label" for="search">Search</label>
+                <div class="search-field">
+                  <i class="fa fa-search search-icon" aria-hidden="true"></i>
+                  <input id="search" class="input search-input" type="search" v-model="searchTerm"
+                         placeholder="Subject, place, price or spaces" autocomplete="off">
+                  <i v-if="searching" class="fa fa-circle-o-notch fa-spin search-status" aria-hidden="true"></i>
+                  <button v-else-if="searchTerm" type="button" class="search-clear" aria-label="Clear search" @click="searchTerm = ''">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="teacher-filter">Teacher</label>
+                <select id="teacher-filter" class="select" v-model="teacherFilter">
+                  <option value="">All teachers</option>
+                  <option v-for="teacher in sortedTeachers" :key="teacher._id" :value="teacher._id">
+                    {{ teacher.firstName }} {{ teacher.lastName }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <world-selector v-model="worldFilter" :counts="worldCounts"></world-selector>
+
             <div class="toolbar">
               <div>
-                <h2 id="activities-heading">All activities</h2>
-                <p v-if="!loading && !loadError" class="result-count">{{ plural(sortedLessons.length, 'activity', 'activities') }}</p>
+                <h2 id="activities-heading">{{ hasFilters ? 'Matching activities' : 'All activities' }}</h2>
+                <p v-if="!loading && !loadError" class="result-count">
+                  <template v-if="hasFilters">{{ visibleLessons.length }} of {{ plural(lessons.length, 'activity', 'activities') }}</template>
+                  <template v-else>{{ plural(lessons.length, 'activity', 'activities') }}</template>
+                </p>
+                <ul v-if="hasFilters" class="filter-chips" aria-label="Active filters">
+                  <li v-if="searchTerm.trim()">
+                    “{{ searchTerm.trim() }}”
+                    <button type="button" aria-label="Remove search" @click="searchTerm = ''"><i class="fa fa-times" aria-hidden="true"></i></button>
+                  </li>
+                  <li v-if="teacherFilter">
+                    {{ teacherFilterName }}
+                    <button type="button" aria-label="Remove teacher filter" @click="teacherFilter = ''"><i class="fa fa-times" aria-hidden="true"></i></button>
+                  </li>
+                  <li v-if="worldFilter">
+                    {{ worldName(worldFilter) }}
+                    <button type="button" aria-label="Remove world filter" @click="worldFilter = ''"><i class="fa fa-times" aria-hidden="true"></i></button>
+                  </li>
+                  <li class="filter-clear"><button type="button" class="text-link" @click="clearFilters">Clear all</button></li>
+                </ul>
               </div>
 
               <div class="sort-controls">
@@ -92,7 +146,7 @@
 
             <p v-if="slowLoad" class="slow-note">Waking up the server… this can take up to a minute the first time.</p>
 
-            <ul v-if="loading" class="lesson-grid" aria-busy="true" aria-label="Loading activities">
+            <ul v-if="loading || resultsPending" class="lesson-grid" aria-busy="true" aria-label="Loading activities">
               <li v-for="n in 6" :key="n">
                 <div class="lesson-card skeleton">
                   <div class="lesson-art"></div>
@@ -113,23 +167,58 @@
               </button>
             </status-panel>
 
-            <status-panel v-else-if="sortedLessons.length === 0" title="No activities yet">
+            <status-panel v-else-if="searchError" tone="error" icon="search" title="Search isn't working right now">
+              <p>{{ searchError }}</p>
+              <button type="button" class="btn btn-primary" @click="retrySearch">
+                <i class="fa fa-refresh" aria-hidden="true"></i> Try again
+              </button>
+            </status-panel>
+
+            <status-panel v-else-if="visibleLessons.length === 0 && hasFilters" icon="search" title="No activities match">
+              <p>Try a different word, another world or a different teacher.</p>
+              <button type="button" class="btn btn-primary" @click="clearFilters">Clear filters</button>
+            </status-panel>
+
+            <status-panel v-else-if="visibleLessons.length === 0" title="No activities yet">
               <p>New adventures are on their way. Check back soon.</p>
             </status-panel>
 
             <ul v-else class="lesson-grid">
-              <li v-for="lesson in sortedLessons" :key="lesson._id">
+              <li v-for="lesson in visibleLessons" :key="lesson._id">
                 <lesson-card
                   :lesson="lesson"
                   :teacher-name="teacherName(lesson)"
                   :in-cart="quantityInCart(lesson._id)"
                   :spaces-left="spacesLeft(lesson)"
                   @add="addToCart"
+                  @details="openDetails"
                 ></lesson-card>
               </li>
             </ul>
           </section>
         </div>
+
+        <!-- ===== Meet the teachers ===== -->
+        <section v-else-if="page === 'teachers'" key="teachers" class="page container" aria-labelledby="teachers-heading">
+          <div class="page-heading">
+            <p class="eyebrow">Meet the teachers</p>
+            <h1 id="teachers-heading">The guides behind every adventure</h1>
+            <p>Pick a teacher to see every activity they run.</p>
+          </div>
+
+          <status-panel v-if="loadError" tone="error" icon="exclamation" title="Something went wrong">
+            <p>{{ loadError }}</p>
+            <button type="button" class="btn btn-primary" @click="loadLessons">
+              <i class="fa fa-refresh" aria-hidden="true"></i> Try again
+            </button>
+          </status-panel>
+
+          <ul v-else class="teacher-grid">
+            <li v-for="summary in teacherSummaries" :key="summary.teacher._id">
+              <teacher-card :teacher="summary.teacher" :lessons="summary.lessons" @view="showTeacherLessons"></teacher-card>
+            </li>
+          </ul>
+        </section>
 
         <!-- ===== Cart + checkout ===== -->
         <section v-else-if="page === 'cart'" key="cart" class="page container" aria-labelledby="cart-heading">
@@ -179,6 +268,19 @@
       </transition>
     </main>
 
+    <!-- Lesson details pop-up: opened by "View details" on a card -->
+    <lesson-details
+      v-if="detailsLesson"
+      :key="detailsLesson._id"
+      :lesson="detailsLesson"
+      :teacher="teachersById[detailsLesson.teacherId] || null"
+      :in-cart="quantityInCart(detailsLesson._id)"
+      :spaces-left="spacesLeft(detailsLesson)"
+      @add="addToCart"
+      @show-teacher="showTeacherLessons"
+      @close="detailsLessonId = null"
+    ></lesson-details>
+
     <footer class="site-footer">
       <div class="container">Questlings · Small adventures. Big discoveries.</div>
     </footer>
@@ -192,6 +294,9 @@
   <script src="js/helpers.js"></script>
   <script src="js/components/status-panel.js"></script>
   <script src="js/components/lesson-card.js"></script>
+  <script src="js/components/lesson-details.js"></script>
+  <script src="js/components/world-selector.js"></script>
+  <script src="js/components/teacher-card.js"></script>
   <script src="js/components/cart-item.js"></script>
   <script src="js/components/checkout-form.js"></script>
   <script src="js/components/order-confirmation.js"></script>
