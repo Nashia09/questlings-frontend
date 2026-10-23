@@ -1,16 +1,22 @@
 // Small helpers shared by the app and its components.
 // Vue templates can't see global functions directly, so components list the ones they use under `methods`.
 
-const WORLD_NAMES = {
-  inventor: 'Inventor Island',
-  creator: 'Creator Cove',
-  rhythm: 'Rhythm Reef',
-  champion: 'Champion Peaks',
-  discovery: 'Discovery Woods',
-};
+// The five skill worlds. `key` matches the `world` field stored on each lesson.
+const WORLDS = [
+  { key: 'inventor', name: 'Inventor Island', blurb: 'Robots, code & science' },
+  { key: 'creator', name: 'Creator Cove', blurb: 'Paint, clay & crafts' },
+  { key: 'rhythm', name: 'Rhythm Reef', blurb: 'Music & dance' },
+  { key: 'champion', name: 'Champion Peaks', blurb: 'Sport & strategy' },
+  { key: 'discovery', name: 'Discovery Woods', blurb: 'Numbers, words & voices' },
+];
 
-function worldName(world) {
-  return WORLD_NAMES[world] || 'Questlings';
+function worldName(key) {
+  const world = WORLDS.find((w) => w.key === key);
+  return world ? world.name : 'Questlings';
+}
+
+function teacherFullName(teacher) {
+  return teacher ? `${teacher.firstName} ${teacher.lastName}` : '';
 }
 
 // 35 → "£35", 36.5 → "£36.50"
