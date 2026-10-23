@@ -3,17 +3,39 @@
 // Components in js/components/ display parts of it and report clicks back as events.
 
 const app = Vue.createApp({
-  components: { LessonCard, CartItem, CheckoutForm, OrderConfirmation, StatusPanel },
+  components: {
+    LessonCard,
+    LessonDetails,
+    WorldSelector,
+    TeacherCard,
+    CartItem,
+    CheckoutForm,
+    OrderConfirmation,
+    StatusPanel,
+  },
 
   data() {
     return {
-      page: 'lessons', // 'lessons' | 'cart' | 'confirmation'
+      page: 'lessons', // 'lessons' | 'teachers' | 'cart' | 'confirmation'
+      scrollTarget: null, // element id to scroll to once the next page has appeared
 
+      // Every lesson, loaded once. Searching never replaces this list, so the cart
+      // and the spaces left always come from the same data.
       lessons: [],
       teachers: [],
       loading: true,
       slowLoad: false,
       loadError: '',
+
+      // Filters. Search and teacher are answered by the backend; world is filtered here.
+      searchTerm: '',
+      teacherFilter: '', // teacher _id, or '' for everyone
+      worldFilter: '', // world key, or '' for every world
+      matches: null, // last backend answer: { query, ids }
+      searching: false,
+      searchError: '',
+
+      detailsLessonId: null, // lesson shown in the details pop-up
 
       // Spaces in the cart, keyed by lesson id: { "6717...": 2 }
       cart: {},
@@ -49,11 +71,64 @@ const app = Vue.createApp({
       return byId;
     },
 
-    // A sorted copy: sorting this.lessons itself would reorder the original data.
-    sortedLessons() {
-      const direction = this.sortOrder === 'asc' ? 1 : -1;
+    sortedTeachers() {
+      return [...this.teachers].sort((a, b) => a.firstName.localeCompare(b.firstName));
+    },
 
-      return [...this.lessons].sort((a, b) => {
+    teacherSummaries() {
+      return this.sortedTeachers.map((teacher) => ({
+        teacher,
+        lessons: this.lessons.filter((lesson) => lesson.teacherId === teacher._id),
+      }));
+    },
+
+    // ---------- Search and filters ----------
+
+    // The query string sent to GET /lessons, e.g. "search=hendon&teacherId=6717…". Empty means no backend filter.
+    matchQuery() {
+      const params = new URLSearchParams();
+      if (this.searchTerm.trim()) params.set('search', this.searchTerm.trim());
+      if (this.teacherFilter) params.set('teacherId', this.teacherFilter);
+      return params.toString();
+    },
+
+    // Waiting for the first answer to a new search, with nothing older to show meanwhile.
+    resultsPending() {
+      return this.matchQuery !== '' && !this.matches && !this.searchError;
+    },
+
+    // Lessons the backend said match the search/teacher. While a newer answer is on its way,
+    // the previous results stay on screen so the grid doesn't flash.
+    matchingLessons() {
+      if (!this.matchQuery || !this.matches) return this.lessons;
+      const ids = new Set(this.matches.ids);
+      return this.lessons.filter((lesson) => ids.has(lesson._id));
+    },
+
+    // How many matching lessons each island would show.
+    worldCounts() {
+      const counts = {};
+      for (const lesson of this.matchingLessons) counts[lesson.world] = (counts[lesson.world] || 0) + 1;
+      return counts;
+    },
+
+    hasFilters() {
+      return Boolean(this.searchTerm.trim() || this.teacherFilter || this.worldFilter);
+    },
+
+    teacherFilterName() {
+      return teacherFullName(this.teachersById[this.teacherFilter]);
+    },
+
+    // What the grid shows: matching lessons in the chosen world, sorted.
+    // Sorting a copy, because sorting this.lessons itself would reorder the original data.
+    visibleLessons() {
+      const direction = this.sortOrder === 'asc' ? 1 : -1;
+      const inWorld = this.worldFilter
+        ? this.matchingLessons.filter((lesson) => lesson.world === this.worldFilter)
+        : this.matchingLessons;
+
+      return [...inWorld].sort((a, b) => {
         let result;
         if (this.sortBy === 'price') {
           result = a.price - b.price;
@@ -83,12 +158,32 @@ const app = Vue.createApp({
     cartTotal() {
       return this.cartItems.reduce((sum, item) => sum + item.lineTotal, 0);
     },
+
+    detailsLesson() {
+      return this.lessonsById[this.detailsLessonId] || null;
+    },
+  },
+
+  watch: {
+    // Search as you type: wait until typing pauses for 250 ms, then ask the backend.
+    matchQuery(query) {
+      clearTimeout(this.matchTimer);
+      this.searchError = '';
+      if (!query) {
+        this.matches = null;
+        this.searching = false;
+        return;
+      }
+      this.searching = true;
+      this.matchTimer = setTimeout(() => this.fetchMatches(), 250);
+    },
   },
 
   methods: {
     formatPrice,
     imageUrl,
     plural,
+    worldName,
 
     // ---------- Loading data ----------
 
@@ -117,8 +212,52 @@ const app = Vue.createApp({
     },
 
     teacherName(lesson) {
-      const teacher = this.teachersById[lesson.teacherId];
-      return teacher ? `${teacher.firstName} ${teacher.lastName}` : '';
+      return teacherFullName(this.teachersById[lesson.teacherId]);
+    },
+
+    // ---------- Search and filters ----------
+
+    // GET /lessons?search=…&teacherId=… and remember which lessons came back.
+    fetchMatches() {
+      const query = this.matchQuery;
+      if (!query) return;
+
+      apiRequest(`/lessons?${query}`)
+        .then((results) => {
+          if (query !== this.matchQuery) return; // the user has typed more since; a newer request is coming
+          this.matches = { query, ids: results.map((lesson) => lesson._id) };
+          this.announce(`${plural(this.visibleLessons.length, 'activity', 'activities')} found.`);
+        })
+        .catch(() => {
+          if (query === this.matchQuery) this.searchError = "We couldn't search just now. Please try again.";
+        })
+        .finally(() => {
+          if (query === this.matchQuery) this.searching = false;
+        });
+    },
+
+    retrySearch() {
+      this.searchError = '';
+      this.searching = true;
+      this.fetchMatches();
+    },
+
+    clearFilters() {
+      this.searchTerm = '';
+      this.teacherFilter = '';
+      this.worldFilter = '';
+    },
+
+    // From a teacher card or the details pop-up: show every lesson that teacher runs.
+    showTeacherLessons(teacherId) {
+      this.searchTerm = '';
+      this.worldFilter = '';
+      this.teacherFilter = teacherId;
+      this.showPage('lessons', 'activities');
+    },
+
+    openDetails(lesson) {
+      this.detailsLessonId = lesson._id;
     },
 
     // ---------- Cart ----------
@@ -150,9 +289,22 @@ const app = Vue.createApp({
 
     // ---------- Pages ----------
 
-    showPage(page) {
+    // Switch page. Optionally scroll to an element on the new page (e.g. 'activities') once it has appeared.
+    showPage(page, scrollTarget = null) {
+      this.scrollTarget = scrollTarget;
+      if (this.page === page) {
+        this.$nextTick(() => this.scrollToTarget());
+        return;
+      }
       this.page = page;
-      window.scrollTo({ top: 0 });
+      if (!scrollTarget) window.scrollTo({ top: 0 });
+    },
+
+    // Called by <transition @after-enter> when the new page has finished appearing.
+    scrollToTarget() {
+      const element = this.scrollTarget && document.getElementById(this.scrollTarget);
+      if (element) element.scrollIntoView({ behavior: 'smooth' });
+      this.scrollTarget = null;
     },
 
     // The header button switches between the activities and the cart.
@@ -242,6 +394,10 @@ const app = Vue.createApp({
         this.announcement = message;
       });
     },
+  },
+
+  created() {
+    this.matchTimer = null; // search debounce timer; not reactive, the page never displays it
   },
 
   mounted() {
