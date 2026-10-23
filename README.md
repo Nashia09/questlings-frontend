@@ -4,6 +4,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 
 - **Vue 3 from the CDN** (`vue.global.js` from unpkg), using the Options API. No npm, no build step.
 - `fetch()` with promises for every API call. No Axios.
+- **three.js** (r170, from jsDelivr) for the 3D islands in the hero only. It's loaded on demand and nothing else depends on it.
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
 
 ## Run it locally
@@ -27,7 +28,9 @@ images/worlds/              the five skill-world islands (+ "all worlds")
 js/config.js                API address (local vs Render, or ?api=…)
 js/api.js                   apiRequest(): fetch + JSON + error handling
 js/helpers.js               WORLDS list, formatPrice, plural, worldName, imageUrl
+js/hero-scene.js            three.js archipelago (an ES module, loaded only when the hero shows)
 js/components/
+  hero-section.js           headline, buttons, live stats and the 3D island stage
   lesson-card.js            one activity card; emits "add" and "details"
   lesson-details.js         pop-up with full details + enrolment count
   world-selector.js         the island buttons (works with v-model)
@@ -64,6 +67,17 @@ The **root app owns the state**; components only display what they're given (pro
 | **Challenge:** search as you type, answered by the backend | search box in `index.html`, `matchQuery` watcher + `fetchMatches` in `app.js` |
 | **Challenge:** teachers and their lessons | teacher filter + "Meet the teachers" page in `index.html`, `teacher-card.js`, `showTeacherLessons` |
 | **Challenge:** enrolment (spaces purchased per lesson) | `lesson-details.js` calls `GET /enrolment/:lessonid` |
+
+## The 3D hero
+
+The hero shows the five skill worlds as floating low-poly islands, built in code from simple three.js shapes (no model files). Each island bobs gently, the camera follows the mouse a little, and clicking an island (or its label) shows that world's activities.
+
+- `hero-section.js` loads `hero-scene.js` with `import()` when the hero appears, so three.js isn't downloaded on other pages.
+- The island labels are real HTML buttons, so they work with the keyboard and screen readers. The scene moves them every frame so they stay under their islands.
+- Animation pauses when the hero is scrolled out of view or the tab is hidden, and stops completely for visitors who prefer reduced motion.
+- Leaving the page disposes of the scene (geometry, materials and the WebGL context).
+- If WebGL isn't available or three.js can't be downloaded, a flat illustration is shown instead.
+- The stats (activities, teachers, locations, starting price) are worked out from the real lesson data.
 
 ## Search and filters
 
