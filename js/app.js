@@ -4,6 +4,7 @@
 
 const app = Vue.createApp({
   components: {
+    HeroSection,
     LessonCard,
     LessonDetails,
     WorldSelector,
@@ -253,6 +254,12 @@ const app = Vue.createApp({
       this.searchTerm = '';
       this.worldFilter = '';
       this.teacherFilter = teacherId;
+      this.showPage('lessons', 'activities');
+    },
+
+    // From an island in the hero: show that world's activities.
+    exploreWorld(worldKey) {
+      this.worldFilter = worldKey;
       this.showPage('lessons', 'activities');
     },
 

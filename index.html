@@ -56,23 +56,13 @@
 
         <!-- ===== Activities ===== -->
         <div v-if="page === 'lessons'" key="lessons">
-          <section class="hero">
-            <div class="container hero-inner">
-              <div>
-                <p class="eyebrow">After-school activities</p>
-                <h1>Big adventures start after school.</h1>
-                <p class="lede">Find something they'll love, and something they haven't tried yet.</p>
-                <a class="text-link" href="#activities">Explore activities <i class="fa fa-arrow-down" aria-hidden="true"></i></a>
-              </div>
-              <div class="hero-art" aria-hidden="true">
-                <template v-if="lessons.length">
-                  <img class="hero-tile" :src="imageUrl('robot.svg')" alt="" width="400" height="300">
-                  <img class="hero-tile" :src="imageUrl('paint.svg')" alt="" width="400" height="300">
-                  <img class="hero-tile" :src="imageUrl('music.svg')" alt="" width="400" height="300">
-                </template>
-              </div>
-            </div>
-          </section>
+          <hero-section
+            :lessons="lessons"
+            :teachers="teachers"
+            @explore="showPage('lessons', 'activities')"
+            @teachers="showPage('teachers')"
+            @select-world="exploreWorld"
+          ></hero-section>
 
           <section id="activities" class="activities container" aria-labelledby="activities-heading">
             <!-- Search and teacher are sent to the backend (GET /lessons?search=…&teacherId=…) -->
@@ -293,6 +283,7 @@
   <script src="js/api.js"></script>
   <script src="js/helpers.js"></script>
   <script src="js/components/status-panel.js"></script>
+  <script src="js/components/hero-section.js"></script>
   <script src="js/components/lesson-card.js"></script>
   <script src="js/components/lesson-details.js"></script>
   <script src="js/components/world-selector.js"></script>
