@@ -1,6 +1,6 @@
-// A pop-up panel with everything about one lesson, including how many spaces have been
-// purchased so far (GET /enrolment/:lessonid). Uses the browser's <dialog> element,
-// which handles focus and the Esc key for us.
+// A pop-up with everything about one class: a short clip to watch before booking, the facts,
+// how many spaces have been purchased so far (GET /enrolment/:lessonid) and the teacher.
+// Uses the browser's <dialog> element, which handles focus and the Esc key for us.
 const LessonDetails = {
   props: {
     lesson: { type: Object, required: true },
@@ -19,6 +19,10 @@ const LessonDetails = {
   },
 
   computed: {
+    video() {
+      return previewVideo(this.lesson);
+    },
+
     canAdd() {
       return this.spacesLeft > 0;
     },
@@ -31,14 +35,13 @@ const LessonDetails = {
     purchasedText() {
       if (this.enrolmentFailed) return 'Not available right now';
       if (!this.enrolment) return 'Checking…';
-      return plural(this.enrolment.purchased, 'space') + ' purchased';
+      return `${plural(this.enrolment.purchased, 'space')} purchased`;
     },
   },
 
   methods: {
     formatPrice,
     imageUrl,
-    plural,
     teacherFullName,
     worldName,
 
@@ -75,44 +78,42 @@ const LessonDetails = {
   template: /* html */ `
     <dialog ref="dialog" class="details-dialog" :class="'world-' + lesson.world"
             aria-labelledby="details-title" @close="$emit('close')" @click="closeOnBackdrop">
-      <div class="details-inner">
-        <button type="button" class="dialog-close" aria-label="Close" @click="close">
-          <i class="fa fa-times" aria-hidden="true"></i>
-        </button>
+      <div class="dialog-close">
+        <button type="button" aria-label="Close" @click="close"><i class="fa fa-times" aria-hidden="true"></i></button>
+      </div>
 
-        <div class="lesson-art details-art">
-          <img :src="imageUrl(lesson.image)" alt="" width="400" height="300">
+      <div class="details-inner">
+        <div class="details-media">
+          <video v-if="video" :src="video.src" :poster="video.poster" controls playsinline preload="none"
+                 width="1280" height="720" :aria-label="'Clip: ' + lesson.topic"></video>
+          <img v-else :src="imageUrl(lesson.image)" alt="" width="1000" height="750">
+          <p v-if="video">Watch before you book. Stock footage of a {{ lesson.topic.toLowerCase() }} class by {{ video.credit }}, Pexels.</p>
         </div>
 
         <div class="details-body">
-          <p class="world-label">{{ worldName(lesson.world) }}</p>
+          <span class="world-tag">{{ worldName(lesson.world) }}</span>
           <h2 id="details-title" class="details-title">{{ lesson.title }}</h2>
-          <p class="lesson-subject">{{ lesson.topic }}</p>
-          <p class="lesson-description">{{ lesson.description }}</p>
+          <p>{{ lesson.description }}</p>
 
           <dl class="details-facts">
-            <div><dt>Location</dt><dd>{{ lesson.location }}</dd></div>
-            <div><dt>Price</dt><dd>{{ formatPrice(lesson.price) }} per space</dd></div>
-            <div><dt>Spaces left</dt><dd>{{ spacesLeft }}<span v-if="inCart" class="fact-note"> ({{ inCart }} in your cart)</span></dd></div>
-            <div class="fact-highlight">
-              <dt><i class="fa fa-users" aria-hidden="true"></i> Enrolment</dt>
-              <dd aria-live="polite">{{ purchasedText }}</dd>
-            </div>
+            <div><dt>Subject</dt><dd>{{ lesson.topic }}</dd></div>
+            <div><dt>Where</dt><dd>{{ lesson.location }}</dd></div>
+            <div><dt>Price</dt><dd>{{ formatPrice(lesson.price) }} a space</dd></div>
+            <div><dt>Spaces left</dt><dd>{{ spacesLeft }}<template v-if="inCart"> ({{ inCart }} in your cart)</template></dd></div>
+            <div><dt>Enrolment</dt><dd aria-live="polite">{{ purchasedText }}</dd></div>
           </dl>
 
           <div v-if="teacher" class="details-teacher">
-            <img :src="imageUrl(teacher.avatar)" alt="" width="56" height="56">
+            <img :src="imageUrl(teacher.avatar)" alt="" width="64" height="64">
             <div>
-              <p class="details-teacher-name">With {{ teacherFullName(teacher) }}</p>
-              <p class="details-teacher-bio">{{ teacher.bio }}</p>
-              <button type="button" class="text-link" @click="showTeacher">
-                See all of {{ teacher.firstName }}'s lessons <i class="fa fa-arrow-right" aria-hidden="true"></i>
-              </button>
+              <p><strong>With {{ teacherFullName(teacher) }}</strong></p>
+              <p>{{ teacher.bio }}</p>
+              <button type="button" class="link-button" @click="showTeacher">All of {{ teacher.firstName }}'s classes</button>
             </div>
           </div>
 
-          <button type="button" class="btn btn-primary btn-block" :disabled="!canAdd" @click="$emit('add', lesson)">
-            <i v-if="canAdd" class="fa fa-plus" aria-hidden="true"></i> {{ buttonLabel }}
+          <button type="button" class="btn btn-block" :disabled="!canAdd" @click="$emit('add', lesson)">
+            {{ buttonLabel }}
           </button>
         </div>
       </div>
