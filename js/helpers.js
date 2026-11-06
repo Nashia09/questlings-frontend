@@ -3,12 +3,15 @@
 
 // The five skill worlds. `key` matches the `world` field stored on each lesson.
 const WORLDS = [
-  { key: 'inventor', name: 'Inventor Island', blurb: 'Robots, code & science' },
-  { key: 'creator', name: 'Creator Cove', blurb: 'Paint, clay & crafts' },
-  { key: 'rhythm', name: 'Rhythm Reef', blurb: 'Music & dance' },
-  { key: 'champion', name: 'Champion Peaks', blurb: 'Sport & strategy' },
-  { key: 'discovery', name: 'Discovery Woods', blurb: 'Numbers, words & voices' },
+  { key: 'inventor', name: 'Inventor Island' },
+  { key: 'creator', name: 'Creator Cove' },
+  { key: 'rhythm', name: 'Rhythm Reef' },
+  { key: 'champion', name: 'Champion Peaks' },
+  { key: 'discovery', name: 'Discovery Woods' },
 ];
+
+// Where classes meet, in the order they sit along one line on the map.
+const STOPS = ['Golders Green', 'Brent Cross', 'Hendon', 'Colindale'];
 
 function worldName(key) {
   const world = WORLDS.find((w) => w.key === key);
