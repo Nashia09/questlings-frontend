@@ -4,7 +4,8 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 
 - **Vue 3 from the CDN** (`vue.global.js` from unpkg), using the Options API. No npm, no build step.
 - `fetch()` with promises for every API call. No Axios.
-- Real photos and video clips of children's classes from Pexels (credited in the footer). The look is described in [DESIGN.md](DESIGN.md).
+- Real photos and video clips of children's classes from Pexels, 3D clay icons from 3dicons (CC0), and one real three.js object in the hero. The look ("Volt": dark first, electric lime accent) is described in [DESIGN.md](DESIGN.md).
+- Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, AutoAnimate, tsParticles confetti and three.js (through an import map).
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
 
 ## Run it locally
@@ -22,21 +23,28 @@ To use a different API while running locally, add `?api=` to the address:
 ## How it's organised
 
 ```
-index.html                  page layout: hero, pick your stop, all classes, how booking works,
-                            guides, where we meet, cart + checkout, confirmation
-css/style.css               design tokens (colour, type, space) and all styles
-DESIGN.md                   the design system in words: idea, colours, type, shape, motion
+index.html                  page layout: hero, marquee, pick your stop, five worlds, all classes,
+                            how booking works, small by design, guides, close, cart, confirmation
+css/style.css               design tokens (dark + light themes) and all styles
+DESIGN.md                   the design system in words: idea, colours, type, surfaces, 3D, motion
+images/3d/                  3D clay icons (3dicons, CC0) toned to Volt: one per class and world
+images/hero-object.webp     still render of the hero's 3D object, shown until three.js loads
 images/stills/              still frames shown before each video clip plays
 js/config.js                API address (local vs Render, or ?api=…)
 js/api.js                   apiRequest(): fetch + JSON + error handling
 js/helpers.js               WORLDS and STOPS lists, formatPrice, plural, worldName, imageUrl
-js/media.js                 hero clip, one preview clip per class, photo credits
+js/media.js                 video clips, photo credits, and which 3D icon belongs to each class/world
+js/motion.js                smooth scroll, scroll effects (pins, parallax, split text), the Vue
+                            directives v-motion, v-magnetic, v-spotlight, v-auto-animate, v-count,
+                            v-indicator, plus cursor glow, particles, confetti and view transitions
+js/hero-scene.js            the three.js hero object (an ES module, loaded when the page is idle)
 js/components/
-  hero-section.js           headline, one action and the hero clip
+  hero-section.js           kinetic headline, magnetic action, live stats and the 3D object
   stop-picker.js            "Pick your stop": the route line and the classes at each stop
+  world-rail.js             "Five worlds": horizontal panels listing each world's classes
   lesson-card.js            one class in the grid; emits "add" and "details"
   lesson-details.js         pop-up with a preview clip, the facts and the enrolment count
-  world-selector.js         the five skill worlds as colour chips (works with v-model)
+  world-selector.js         the five skill worlds as tabs with a sliding indicator (v-model)
   guide-row.js              one teacher in "Who teaches them"; emits "view"
   cart-item.js              one cart line; emits "remove"
   checkout-form.js          name + phone validation; emits "submit"
@@ -55,6 +63,7 @@ The **root app owns the state**; components only display what they're given (pro
 - `matches`: which lessons the backend said match the search/teacher
 - `sortBy` / `sortOrder`: subject, location, price or spaces, ascending or descending
 - `page`: `lessons`, `cart` or `confirmation`
+- `theme`: `dark` or `light`, saved in `localStorage`
 
 ## Assessed features: where to find them
 
@@ -73,13 +82,18 @@ The **root app owns the state**; components only display what they're given (pro
 
 ## The landing page
 
-- **Hero:** the headline, one sentence with the real price range and one action, beside a muted,
-  looping clip of a children's class (with a Pause button; no autoplay for reduced motion).
+- **Hero:** a kinetic headline, one sentence with the real lowest price, one magnetic action and
+  live stats, beside the 3D object that tilts with the pointer and turns as you scroll.
+- **Marquee:** every class name scrolling past.
 - **Pick your stop:** the four neighbourhoods drawn as stops on one line. Tapping a stop lists the
   classes that meet there, with live spaces and Add to Cart. It opens on the busiest stop.
+- **Five worlds:** a pinned horizontal scroll (a swipe carousel on phones) listing each world's
+  classes and prices; its button filters the class grid.
 - **All classes:** search, teacher, sort and world filters over the full grid.
-- **How booking works, Who teaches them, Where we meet:** worked out from the real data (stop
-  lists, price range, guide count), so they stay true when the catalogue changes.
+- **How booking works:** a pinned story whose video and 3D frames change with each step.
+- **Small by design, Who teaches them, the close:** a bento grid, guide rows and a particle field,
+  worked out from the real data (class count, price range, guide count), so they stay true when
+  the catalogue changes.
 
 ## Search and filters
 
@@ -99,7 +113,11 @@ If something fails, the cart and form are kept and the error says what happened.
 
 ## Accessibility and responsiveness
 
-- One column on phones, two on tablets, three on desktop.
+- One column on phones, two on tablets, three on desktop. Pinned sections only pin where they fit
+  (worlds from 768px, the story from 960px); on phones they become a swipe carousel and a sticky
+  visual.
 - Visible keyboard focus, labelled form fields, and text (not just colour) for availability and errors.
 - Cart changes and errors are announced to screen readers through an `aria-live` region.
-- Animations are switched off for people who set "reduce motion".
+- Animations are switched off for people who set "reduce motion": no smooth scroll, pins,
+  parallax, confetti or 3D animation, and nothing stays hidden.
+- Dark and light themes, both checked for contrast (Volt text becomes Volt Deep on light).
