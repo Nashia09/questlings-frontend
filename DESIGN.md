@@ -62,6 +62,15 @@ and remembered in `localStorage`. The saved theme is applied in `<head>` before 
 - **Photos and clips** of real children's classes from Pexels, credited in the footer. Lesson photos
   are served by the backend; still frames live in `images/stills/`; clips stream from Pexels.
 
+## Ask Questlings
+
+The assistant lives in a glass pill in the bottom-right corner: the Volt orb, its name and the
+⌘K shortcut. It opens a nearly solid panel (so the moving page never competes with the answers)
+with the conversation, recommended classes as compact cards with their 3D icon, and the
+**Quest Plan** card: one row per child, the total in Volt, the four stops on a mini route line
+with the plan's stops lit, a budget check, and one Volt button to add the whole plan. On phones the
+panel becomes a bottom sheet and the button hides behind it.
+
 ## Motion
 
 Libraries load from CDNs (no build step): GSAP 3.13 with ScrollTrigger, SplitText and Flip;
@@ -86,6 +95,7 @@ confetti; AutoAnimate; three.js r170.
 | Page and theme changes | Header, cart, details | View Transitions API; the lesson photo morphs into the details dialog |
 | Particles | The closing section | Canvas particles, paused off-screen |
 | Celebration | Booking confirmed | tsParticles confetti in Volt and Ultraviolet |
+| Assistant orb | Ask Questlings | A Volt clay sphere with an Ultraviolet sheen: ripples while listening (faster when it hears you), a fast-spinning sheen while thinking, a breath while speaking |
 
 All page-level effects are created inside `gsap.context` + `gsap.matchMedia`, so they are torn down
 before Vue removes the elements and rebuilt on return.
