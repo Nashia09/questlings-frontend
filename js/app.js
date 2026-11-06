@@ -1,11 +1,13 @@
 // Questlings front end: Vue 3 from the CDN (Options API).
 // The root app owns the shared state (lessons, cart, sorting, checkout).
 // Components in js/components/ display parts of it and report clicks back as events.
+// Page-level motion (GSAP, Lenis) lives in js/motion.js; this file only starts and stops it.
 
 const app = Vue.createApp({
   components: {
     HeroSection,
     StopPicker,
+    WorldRail,
     LessonCard,
     LessonDetails,
     WorldSelector,
@@ -19,7 +21,16 @@ const app = Vue.createApp({
   data() {
     return {
       page: 'lessons', // 'lessons' | 'cart' | 'confirmation'
-      scrollTarget: null, // element id to scroll to once the next page has appeared
+      theme: 'dark', // 'dark' (default) | 'light'
+      STOPS, // the stop names, for the story section
+      activeSection: '', // which landing section is on screen, for the nav indicator
+      navItems: [
+        { id: 'stops', label: 'Stops' },
+        { id: 'worlds', label: 'Worlds' },
+        { id: 'classes', label: 'Classes' },
+        { id: 'how', label: 'How it works' },
+        { id: 'guides', label: 'Guides' },
+      ],
 
       // Every lesson, loaded once. Searching never replaces this list, so the cart
       // and the spaces left always come from the same data.
@@ -167,12 +178,8 @@ const app = Vue.createApp({
 
     // ---------- Landing page facts, all worked out from the real data ----------
 
-    stopSummaries() {
-      const extra = [...new Set(this.lessons.map((lesson) => lesson.location))].filter((name) => !STOPS.includes(name));
-      return [...STOPS, ...extra].map((name) => ({
-        name,
-        titles: this.lessons.filter((lesson) => lesson.location === name).map((lesson) => lesson.title),
-      }));
+    stopCount() {
+      return new Set(this.lessons.map((lesson) => lesson.location)).size;
     },
 
     priceRange() {
@@ -187,6 +194,20 @@ const app = Vue.createApp({
       return this.teachers.length
         ? `${plural(this.teachers.length, 'guide', 'guides')}${each}. Tap a class to see everything that guide runs.`
         : 'Tap a class to see everything that guide runs.';
+    },
+
+    // Real class clips used on the landing page (stock footage from Pexels).
+    storyVideo() {
+      return { ...PREVIEW_VIDEOS.paint, poster: 'images/stills/paint.jpg' };
+    },
+
+    bentoVideo() {
+      return { ...PREVIEW_VIDEOS.music, poster: 'images/stills/music.jpg' };
+    },
+
+    // The subjects marquee: one entry per class, with its 3D icon.
+    marqueeItems() {
+      return this.lessons.map((lesson) => ({ id: lesson._id, label: lesson.topic, icon: lessonIcon(lesson) }));
     },
 
     photoCredits() {
@@ -211,6 +232,7 @@ const app = Vue.createApp({
 
   methods: {
     formatPrice,
+    icon3d,
     imageUrl,
     plural,
     worldName,
@@ -291,8 +313,27 @@ const app = Vue.createApp({
       this.showPage('lessons', id);
     },
 
+    // From a world panel: show that world's classes.
+    pickWorld(worldKey) {
+      this.worldFilter = worldKey;
+      this.goTo('classes');
+    },
+
+    // Open the details pop-up. The View Transitions API morphs the card's photo into the pop-up's.
     openDetails(lesson) {
-      this.detailsLessonId = lesson._id;
+      const cardPhoto = document.querySelector(`[data-photo="${lesson._id}"]`);
+      if (cardPhoto) cardPhoto.style.viewTransitionName = 'lesson-photo';
+      pauseSmoothScroll(true);
+      withViewTransition(async () => {
+        if (cardPhoto) cardPhoto.style.viewTransitionName = '';
+        this.detailsLessonId = lesson._id;
+        await this.$nextTick();
+      });
+    },
+
+    closeDetails() {
+      this.detailsLessonId = null;
+      pauseSmoothScroll(false);
     },
 
     // ---------- Cart ----------
@@ -310,6 +351,13 @@ const app = Vue.createApp({
       if (this.spacesLeft(lesson) <= 0) return;
       this.cart[lesson._id] = this.quantityInCart(lesson._id) + 1;
       this.announce(`Added ${lesson.title}. ${plural(this.cartCount, 'space')} in your cart.`);
+      // A brief pop on the cart count
+      const count = this.$refs.cartCount;
+      if (count) {
+        count.classList.remove('is-bumped');
+        void count.offsetWidth;
+        count.classList.add('is-bumped');
+      }
     },
 
     removeFromCart(lesson) {
@@ -324,27 +372,101 @@ const app = Vue.createApp({
 
     // ---------- Pages ----------
 
-    // Switch page. Optionally scroll to an element on the new page (e.g. 'activities') once it has appeared.
+    // Switch page with a View Transition, then optionally scroll to a section on the new page.
     showPage(page, scrollTarget = null) {
-      this.scrollTarget = scrollTarget;
-      if (this.page === page) {
-        this.$nextTick(() => this.scrollToTarget());
+      // Compare with the page last asked for, not the one on screen: a view transition swaps
+      // the page a moment later, so a quick second click must see where the first one is going.
+      if ((this.nextPage || this.page) === page) {
+        if (scrollTarget) scrollToId(scrollTarget);
         return;
       }
-      this.page = page;
-      if (!scrollTarget) window.scrollTo({ top: 0 });
+      this.nextPage = page;
+      this.teardownLanding(); // undo GSAP pins before Vue removes the elements they wrap
+      withViewTransition(async () => {
+        this.page = page;
+        await this.$nextTick();
+        scrollToId('top', true);
+      }).then(() => {
+        if (this.nextPage !== page) return; // a later call took over
+        this.nextPage = null;
+        if (page === 'lessons') {
+          this.setupLanding().then(() => scrollTarget && scrollToId(scrollTarget));
+        }
+      });
     },
 
-    // Called by <transition @after-enter> when the new page has finished appearing.
-    scrollToTarget() {
-      const element = this.scrollTarget && document.getElementById(this.scrollTarget);
-      if (element) element.scrollIntoView({ behavior: 'smooth' });
-      this.scrollTarget = null;
+    // ---------- Landing page motion: set up after data and DOM are ready, torn down before leaving ----------
+
+    setupLanding() {
+      return this.$nextTick().then(() => {
+        if (this.page !== 'lessons' || !this.$refs.landing) return;
+        this.teardownLanding();
+        this.landingCtx = initLandingEffects(this.$refs.landing);
+        if (this.$refs.particles) this.stopParticles = particlesBackground(this.$refs.particles);
+        this.watchSections();
+        this.watchHeights();
+        ScrollTrigger.refresh();
+      });
+    },
+
+    teardownLanding() {
+      if (this.landingCtx) this.landingCtx.revert();
+      if (this.stopParticles) this.stopParticles();
+      if (this.sectionObserver) this.sectionObserver.disconnect();
+      if (this.heightObserver) this.heightObserver.disconnect();
+      this.landingCtx = null;
+      this.stopParticles = null;
+      this.activeSection = '';
+    },
+
+    // The stop results and the class grid change height (filters, picking a stop, images arriving).
+    // Pinned sections further down must then re-measure, or they pin in the wrong place.
+    watchHeights() {
+      if (this.heightObserver) this.heightObserver.disconnect();
+      let timer = null;
+      this.heightObserver = new ResizeObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+      });
+      ['stops', 'classes'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) this.heightObserver.observe(el);
+      });
+    },
+
+    // Scroll spy for the nav indicator.
+    watchSections() {
+      if (this.sectionObserver) this.sectionObserver.disconnect();
+      // Every landing section is watched, so sections without a nav link (hero, "Small by
+      // design", the close) clear the highlight instead of leaving the last one lit.
+      this.sectionObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) this.activeSection = entry.target.id;
+          else if (this.activeSection === entry.target.id) this.activeSection = '';
+        }
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      this.$refs.landing.querySelectorAll('section').forEach((el) => this.sectionObserver.observe(el));
+    },
+
+    // ---------- Theme: dark first, light as the option ----------
+
+    applyTheme(theme) {
+      this.theme = theme;
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem('questlings-theme', theme);
+      } catch {
+        // Private mode: the choice just isn't remembered.
+      }
+    },
+
+    toggleTheme() {
+      withViewTransition(() => this.applyTheme(this.theme === 'dark' ? 'light' : 'dark'));
     },
 
     // The header button switches between the activities and the cart.
     toggleCart() {
-      this.showPage(this.page === 'cart' ? 'lessons' : 'cart');
+      this.showPage((this.nextPage || this.page) === 'cart' ? 'lessons' : 'cart');
     },
 
     // ---------- Checkout: POST the order → PUT each lesson's spaces → PUT the order as confirmed ----------
@@ -436,8 +558,19 @@ const app = Vue.createApp({
   },
 
   mounted() {
-    this.loadLessons();
+    let saved = null;
+    try {
+      saved = localStorage.getItem('questlings-theme');
+    } catch {
+      // Storage unavailable: stay on the default.
+    }
+    this.applyTheme(saved === 'light' ? 'light' : 'dark');
+
+    initMotion();
+    initCursorGlow();
+    this.loadLessons().then(() => this.setupLanding());
   },
 });
 
+registerMotionDirectives(app);
 app.mount('#app');

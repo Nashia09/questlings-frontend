@@ -1,287 +1,366 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Questlings · After-school classes in Golders Green, Brent Cross, Hendon and Colindale</title>
   <meta name="description" content="Small after-school classes, five spaces each: robotics, art, music, football, chess and more in north-west London.">
-  <meta name="theme-color" content="#F7F3EA">
-  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0A0A0B">
+  <link rel="icon" href="images/3d/star.webp" type="image/webp">
+  <!-- Apply the saved theme before the first paint, so light mode doesn't flash dark on load -->
+  <script>
+    try {
+      if (localStorage.getItem('questlings-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
 
+  <!-- Type: Clash Display (Fontshare) for headlines, Geist for UI, Geist Mono for numbers and labels -->
+  <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Sofia+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+
+  <!-- Icons: Phosphor (regular, duotone, fill) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- three.js for the hero object, loaded on demand; the import map lets its add-ons find it -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 
   <!-- Vue 3 straight from the CDN: no npm, no build step -->
   <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js"></script>
+  <!-- Motion stack: GSAP (+ ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, tsParticles confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@12.23.12/dist/motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vueuse/shared@12.8.2/index.iife.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vueuse/core@12.8.2/index.iife.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tsparticles/confetti@3.8.1/tsparticles.confetti.bundle.min.js"></script>
 </head>
 <body>
+  <div class="progress" aria-hidden="true"></div>
+
   <div id="app" v-cloak>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="wordmark" href="#main" aria-label="Questlings, back to the top" @click.prevent="goTo('main')">Questlings</a>
+    <header class="site-header glass">
+      <div class="header-inner">
+        <a class="wordmark" href="#main" aria-label="Questlings, back to the top" @click.prevent="goTo('top')">questlings<span>.</span></a>
 
-        <nav class="main-nav" aria-label="Main">
-          <a href="#classes" @click.prevent="goTo('classes')">Classes</a>
-          <a href="#guides" @click.prevent="goTo('guides')">Guides</a>
-          <a href="#how" @click.prevent="goTo('how')">How booking works</a>
+        <nav v-if="page === 'lessons'" class="main-nav" aria-label="Sections" v-indicator="activeSection">
+          <span class="nav-indicator" data-indicator aria-hidden="true"></span>
+          <a v-for="item in navItems" :key="item.id" :href="'#' + item.id" :class="{ 'is-active': activeSection === item.id }"
+             :aria-current="activeSection === item.id ? 'true' : null" @click.prevent="goTo(item.id)">{{ item.label }}</a>
         </nav>
 
-        <!-- Disabled until something is in the cart, except on the cart page so you can always get back. -->
-        <button type="button" class="btn cart-button" :disabled="cartCount === 0 && page !== 'cart'" @click="toggleCart">
-          <template v-if="page === 'cart'">Back to classes</template>
-          <template v-else>Cart</template>
-          <span class="cart-count num">{{ cartCount }}<span class="visually-hidden">&nbsp;{{ cartCount === 1 ? 'space' : 'spaces' }}</span></span>
-        </button>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
+            <i :class="theme === 'dark' ? 'ph-duotone ph-sun' : 'ph-duotone ph-moon-stars'" aria-hidden="true"></i>
+          </button>
+          <!-- Disabled until something is in the cart, except on the cart page so you can always get back. -->
+          <button type="button" class="btn cart-button" :disabled="cartCount === 0 && page !== 'cart'" @click="toggleCart">
+            <i :class="page === 'cart' ? 'ph ph-arrow-left' : 'ph-duotone ph-backpack'" aria-hidden="true"></i>
+            <span class="cart-label">{{ page === 'cart' ? 'Back to classes' : 'Cart' }}</span>
+            <span ref="cartCount" class="cart-count">{{ cartCount }}<span class="visually-hidden">&nbsp;{{ cartCount === 1 ? 'space' : 'spaces' }}</span></span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <transition name="page" mode="out-in" @after-enter="scrollToTarget">
 
-        <!-- ===== The main page ===== -->
-        <div v-if="page === 'lessons'" key="lessons">
-          <hero-section :lessons="lessons" @find="goTo('stops')"></hero-section>
+      <!-- ===== The main page ===== -->
+      <div v-if="page === 'lessons'" ref="landing">
+        <hero-section :lessons="lessons" :teachers="teachers" @find="goTo('stops')" @how="goTo('how')"></hero-section>
 
-          <stop-picker
-            :lessons="lessons"
-            :loading="loading"
-            :spaces-left="spacesLeft"
-            :quantity-in-cart="quantityInCart"
-            :teacher-name="teacherName"
-            @add="addToCart"
-            @details="openDetails"
-            @browse="goTo('classes')"
-          ></stop-picker>
-
-          <!-- All classes: search and teacher are answered by the backend (GET /lessons?search=…&teacherId=…) -->
-          <section id="classes" class="section field field-tone" aria-labelledby="classes-title">
-            <div class="container">
-              <div class="section-head">
-                <h2 id="classes-title">{{ lessons.length ? 'All ' + lessons.length + ' classes' : 'All classes' }}</h2>
-                <p>Search by subject, place, price or spaces, or narrow it to one world or one teacher.</p>
-              </div>
-
-              <div class="controls">
-                <div class="search-wrap">
-                  <label class="field-label" for="search">Search</label>
-                  <div class="search-field">
-                    <input id="search" class="input" type="search" v-model="searchTerm"
-                           placeholder="Try “Hendon”, “chess” or “25”" autocomplete="off">
-                    <i v-if="searching" class="fa fa-circle-o-notch fa-spin search-status" aria-hidden="true"></i>
-                    <button v-else-if="searchTerm" type="button" class="search-clear" aria-label="Clear search" @click="searchTerm = ''">
-                      <i class="fa fa-times" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label class="field-label" for="teacher-filter">Teacher</label>
-                  <select id="teacher-filter" class="select" v-model="teacherFilter">
-                    <option value="">All teachers</option>
-                    <option v-for="teacher in sortedTeachers" :key="teacher._id" :value="teacher._id">
-                      {{ teacher.firstName }} {{ teacher.lastName }}
-                    </option>
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label" for="sort-by">Sort by</label>
-                  <select id="sort-by" class="select" v-model="sortBy">
-                    <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                  </select>
-                </div>
-                <div class="order-toggle" role="group" aria-label="Sort order">
-                  <button type="button" :aria-pressed="sortOrder === 'asc'" @click="sortOrder = 'asc'">Ascending</button>
-                  <button type="button" :aria-pressed="sortOrder === 'desc'" @click="sortOrder = 'desc'">Descending</button>
-                </div>
-              </div>
-
-              <world-selector v-model="worldFilter" :counts="worldCounts"></world-selector>
-
-              <div v-if="!loading && !loadError" class="results-line" aria-live="polite">
-                <span>{{ hasFilters ? visibleLessons.length + ' of ' + lessons.length + ' classes' : plural(lessons.length, 'class', 'classes') }}</span>
-                <template v-if="hasFilters">
-                  <span v-if="searchTerm.trim()" class="filter-chip">“{{ searchTerm.trim() }}”
-                    <button type="button" aria-label="Remove search" @click="searchTerm = ''"><i class="fa fa-times" aria-hidden="true"></i></button></span>
-                  <span v-if="teacherFilter" class="filter-chip">{{ teacherFilterName }}
-                    <button type="button" aria-label="Remove teacher filter" @click="teacherFilter = ''"><i class="fa fa-times" aria-hidden="true"></i></button></span>
-                  <span v-if="worldFilter" class="filter-chip">{{ worldName(worldFilter) }}
-                    <button type="button" aria-label="Remove world filter" @click="worldFilter = ''"><i class="fa fa-times" aria-hidden="true"></i></button></span>
-                  <button type="button" class="link-button" @click="clearFilters">Clear all</button>
-                </template>
-              </div>
-
-              <p v-if="slowLoad" class="slow-note">Waking up the server… this can take up to a minute the first time.</p>
-
-              <ul v-if="loading || resultsPending" class="lesson-grid" aria-busy="true" aria-label="Loading classes">
-                <li v-for="n in 6" :key="n">
-                  <div class="skeleton-photo"></div>
-                  <div class="skeleton-line wide"></div>
-                  <div class="skeleton-line"></div>
-                  <div class="skeleton-line short"></div>
-                </li>
-              </ul>
-
-              <status-panel v-else-if="loadError" tone="error" title="The classes didn't load">
-                <p>{{ loadError }}</p>
-                <button type="button" class="btn" @click="loadLessons">Try again</button>
-              </status-panel>
-
-              <status-panel v-else-if="searchError" tone="error" title="Search isn't working right now">
-                <p>{{ searchError }}</p>
-                <button type="button" class="btn" @click="retrySearch">Try again</button>
-              </status-panel>
-
-              <status-panel v-else-if="visibleLessons.length === 0 && hasFilters" title="Nothing matches that">
-                <p>Try another word, another world or another teacher.</p>
-                <button type="button" class="btn" @click="clearFilters">Clear filters</button>
-              </status-panel>
-
-              <status-panel v-else-if="visibleLessons.length === 0" title="No classes yet">
-                <p>New classes are on their way. Check back soon.</p>
-              </status-panel>
-
-              <ul v-else class="lesson-grid">
-                <li v-for="lesson in visibleLessons" :key="lesson._id">
-                  <lesson-card
-                    :lesson="lesson"
-                    :teacher-name="teacherName(lesson)"
-                    :in-cart="quantityInCart(lesson._id)"
-                    :spaces-left="spacesLeft(lesson)"
-                    @add="addToCart"
-                    @details="openDetails"
-                  ></lesson-card>
-                </li>
-              </ul>
-            </div>
-          </section>
-
-          <!-- How booking works: a real sequence, so a real ordered list -->
-          <section id="how" class="section field world-champion" aria-labelledby="how-title">
-            <div class="container how">
-              <div>
-                <div class="section-head">
-                  <h2 id="how-title">How booking works</h2>
-                </div>
-                <ol class="steps">
-                  <li>
-                    <h3>Pick a class</h3>
-                    <p>Start from your stop or the full list. Every class takes five children.</p>
-                  </li>
-                  <li>
-                    <h3>Watch a clip</h3>
-                    <p>Open a class's details for a short video of the activity and who teaches it.</p>
-                  </li>
-                  <li>
-                    <h3>Book your spaces</h3>
-                    <p>Add one space per child, then book with your name and phone. Spaces are held straight away.</p>
-                  </li>
-                </ol>
-              </div>
-              <figure class="how-figure">
-                <img src="images/stills/robot-large.jpg" alt="Three children laughing over the robot cars they built" width="1200" height="675" loading="lazy">
-                <figcaption class="figure-caption">A children's robotics club. Still from footage by Vanessa Loring, Pexels.</figcaption>
-              </figure>
-            </div>
-          </section>
-
-          <!-- Your guides (the teachers) -->
-          <section id="guides" class="section" aria-labelledby="guides-title">
-            <div class="container">
-              <div class="section-head">
-                <h2 id="guides-title">Who teaches them</h2>
-                <p>{{ guidesLine }}</p>
-              </div>
-              <ul class="guide-list">
-                <guide-row
-                  v-for="summary in teacherSummaries"
-                  :key="summary.teacher._id"
-                  :teacher="summary.teacher"
-                  :lessons="summary.lessons"
-                  @view="showTeacherLessons"
-                ></guide-row>
-              </ul>
-            </div>
-          </section>
-
-          <!-- Where we meet -->
-          <section id="where" class="section field world-discovery" aria-labelledby="where-title">
-            <div class="container where">
-              <div>
-                <div class="section-head">
-                  <h2 id="where-title">Where we meet</h2>
-                </div>
-                <dl class="stop-table">
-                  <div v-for="stop in stopSummaries" :key="stop.name">
-                    <dt>{{ stop.name }}</dt>
-                    <dd>{{ stop.titles.length ? stop.titles.join(', ') : 'No classes at the moment' }}</dd>
-                  </div>
-                </dl>
-              </div>
-              <dl class="facts">
-                <dt>Class size</dt>
-                <dd>Five spaces in every class, so each child gets real time with the guide.</dd>
-                <template v-if="priceRange">
-                  <dt>Prices</dt>
-                  <dd>{{ formatPrice(priceRange.min) }} to {{ formatPrice(priceRange.max) }} a space, depending on the class.</dd>
-                </template>
-                <dt>Booking</dt>
-                <dd>Your name and a phone number. No account needed.</dd>
-              </dl>
-            </div>
-          </section>
+        <!-- Subjects marquee (pure CSS; pauses on hover) -->
+        <div v-if="marqueeItems.length" class="marquee-wrap" aria-hidden="true">
+          <div class="marquee">
+            <span v-for="(item, i) in [...marqueeItems, ...marqueeItems]" :key="i" class="marquee-item">
+              <img :src="item.icon" alt="" width="400" height="400" loading="lazy"> {{ item.label }}
+            </span>
+          </div>
         </div>
 
-        <!-- ===== Cart + checkout ===== -->
-        <section v-else-if="page === 'cart'" key="cart" class="page container" aria-labelledby="cart-heading">
-          <div class="page-head">
-            <button type="button" class="link-button" @click="goTo('classes')">
-              <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to the classes
-            </button>
-            <h1 id="cart-heading">Your cart</h1>
-            <p v-if="cartCount">{{ plural(cartCount, 'space') }} across {{ plural(cartItems.length, 'class', 'classes') }}</p>
-          </div>
+        <stop-picker
+          :lessons="lessons"
+          :loading="loading"
+          :spaces-left="spacesLeft"
+          :quantity-in-cart="quantityInCart"
+          :teacher-name="teacherName"
+          @add="addToCart"
+          @details="openDetails"
+          @browse="goTo('classes')"
+        ></stop-picker>
 
-          <status-panel v-if="cartItems.length === 0" title="Your cart is empty">
-            <p>Add a class or two and they'll appear here.</p>
-            <button type="button" class="btn" @click="goTo('stops')">Find a class near you</button>
-          </status-panel>
+        <world-rail v-if="lessons.length" :lessons="lessons" @pick="pickWorld"></world-rail>
 
-          <div v-else class="cart-layout">
-            <ul class="cart-list" aria-label="Classes in your cart">
-              <cart-item
-                v-for="item in cartItems"
-                :key="item.lesson._id"
-                :item="item"
-                :disabled="submitting"
-                @remove="removeFromCart"
-              ></cart-item>
+        <!-- All classes: search and teacher are answered by the backend (GET /lessons?search=…&teacherId=…) -->
+        <section id="classes" class="section" aria-labelledby="classes-title">
+          <div class="container">
+            <div class="section-head">
+              <span class="label reveal">The full list</span>
+              <h2 id="classes-title" data-split="scroll">{{ lessons.length ? 'All ' + lessons.length + ' classes' : 'All classes' }}</h2>
+              <p class="reveal">Search by subject, place, price or spaces, or narrow it to one world or one teacher.</p>
+            </div>
+
+            <div class="filters glass">
+              <div class="search-wrap">
+                <label class="field-label" for="search">Search</label>
+                <div class="search-field">
+                  <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                  <input id="search" class="input" type="search" v-model="searchTerm" placeholder="Try “Hendon”, “chess” or “25”" autocomplete="off">
+                  <span v-if="searching" class="search-end" aria-hidden="true"><i class="ph ph-circle-notch ph-spin"></i></span>
+                  <button v-else-if="searchTerm" type="button" class="search-end" aria-label="Clear search" @click="searchTerm = ''">
+                    <i class="ph ph-x" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="teacher-filter">Teacher</label>
+                <select id="teacher-filter" class="select" v-model="teacherFilter">
+                  <option value="">All teachers</option>
+                  <option v-for="teacher in sortedTeachers" :key="teacher._id" :value="teacher._id">{{ teacher.firstName }} {{ teacher.lastName }}</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="sort-by">Sort by</label>
+                <select id="sort-by" class="select" v-model="sortBy">
+                  <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+                </select>
+              </div>
+              <div>
+                <span class="field-label" id="order-label">Order</span>
+                <div class="segmented" role="group" aria-labelledby="order-label" v-indicator="sortOrder">
+                  <span class="seg-indicator" data-indicator aria-hidden="true"></span>
+                  <button type="button" :aria-pressed="sortOrder === 'asc'" @click="sortOrder = 'asc'"><i class="ph ph-sort-ascending" aria-hidden="true"></i> Ascending</button>
+                  <button type="button" :aria-pressed="sortOrder === 'desc'" @click="sortOrder = 'desc'"><i class="ph ph-sort-descending" aria-hidden="true"></i> Descending</button>
+                </div>
+              </div>
+            </div>
+
+            <world-selector v-model="worldFilter" :counts="worldCounts"></world-selector>
+
+            <div v-if="!loading && !loadError" class="results-line" aria-live="polite">
+              <span class="label">{{ hasFilters ? visibleLessons.length + ' of ' + lessons.length + ' classes' : plural(lessons.length, 'class', 'classes') }}</span>
+              <template v-if="hasFilters">
+                <span v-if="searchTerm.trim()" class="chip">“{{ searchTerm.trim() }}”<button type="button" aria-label="Remove search" @click="searchTerm = ''"><i class="ph ph-x" aria-hidden="true"></i></button></span>
+                <span v-if="teacherFilter" class="chip">{{ teacherFilterName }}<button type="button" aria-label="Remove teacher filter" @click="teacherFilter = ''"><i class="ph ph-x" aria-hidden="true"></i></button></span>
+                <span v-if="worldFilter" class="chip">{{ worldName(worldFilter) }}<button type="button" aria-label="Remove world filter" @click="worldFilter = ''"><i class="ph ph-x" aria-hidden="true"></i></button></span>
+                <button type="button" class="text-btn" @click="clearFilters">Clear all</button>
+              </template>
+            </div>
+
+            <p v-if="slowLoad" class="slow-note">Waking up the server… this can take up to a minute the first time.</p>
+
+            <ul v-if="loading || resultsPending" class="lesson-grid" aria-busy="true" aria-label="Loading classes">
+              <li v-for="n in 6" :key="n" class="card lesson-card">
+                <div class="skeleton photo"></div>
+                <div class="skeleton line wide"></div>
+                <div class="skeleton line"></div>
+                <div class="skeleton line short"></div>
+              </li>
             </ul>
 
-            <aside class="checkout-panel" aria-labelledby="checkout-heading">
-              <h2 id="checkout-heading">Check out</h2>
-              <dl class="summary">
-                <div><dt>Classes</dt><dd class="num">{{ cartItems.length }}</dd></div>
-                <div><dt>Spaces</dt><dd class="num">{{ cartCount }}</dd></div>
-                <div class="summary-total"><dt>Total</dt><dd class="num">{{ formatPrice(cartTotal) }}</dd></div>
-              </dl>
-              <checkout-form :total="cartTotal" :submitting="submitting" :error="submitError" @submit="submitOrder"></checkout-form>
-            </aside>
+            <status-panel v-else-if="loadError" tone="error" icon="star" title="The classes didn't load">
+              <p>{{ loadError }}</p>
+              <button type="button" class="btn btn-volt" @click="loadLessons().then(setupLanding)">Try again</button>
+            </status-panel>
+
+            <status-panel v-else-if="searchError" tone="error" icon="star" title="Search isn't working right now">
+              <p>{{ searchError }}</p>
+              <button type="button" class="btn btn-volt" @click="retrySearch">Try again</button>
+            </status-panel>
+
+            <status-panel v-else-if="visibleLessons.length === 0 && hasFilters" icon="medal" title="Nothing matches that">
+              <p>Try another word, another world or another teacher.</p>
+              <button type="button" class="btn btn-volt" @click="clearFilters">Clear filters</button>
+            </status-panel>
+
+            <status-panel v-else-if="visibleLessons.length === 0" icon="calender" title="No classes yet">
+              <p>New classes are on their way. Check back soon.</p>
+            </status-panel>
+
+            <ul v-else class="lesson-grid" v-auto-animate>
+              <li v-for="lesson in visibleLessons" :key="lesson._id">
+                <lesson-card
+                  :lesson="lesson"
+                  :teacher-name="teacherName(lesson)"
+                  :in-cart="quantityInCart(lesson._id)"
+                  :spaces-left="spacesLeft(lesson)"
+                  @add="addToCart"
+                  @details="openDetails"
+                ></lesson-card>
+              </li>
+            </ul>
           </div>
         </section>
 
-        <!-- ===== Confirmation ===== -->
-        <section v-else key="confirmation" class="page container" aria-labelledby="confirmation-heading">
-          <order-confirmation v-if="confirmedOrder" :order="confirmedOrder" @back="goTo('classes')"></order-confirmation>
+        <!-- How booking works: pinned story; the visuals change while the steps stay -->
+        <section id="how" class="story section" aria-labelledby="how-title">
+          <div class="container story-grid">
+            <div>
+              <div class="section-head">
+                <span class="label">How booking works</span>
+                <h2 id="how-title">Three steps to a <span class="volt">space</span></h2>
+              </div>
+              <ol class="story-steps">
+                <li class="story-step is-active">
+                  <span class="step-no">01</span>
+                  <div><h3>Pick your stop</h3><p>Choose the neighbourhood nearest you, or browse all {{ lessons.length || 'the' }} classes.</p></div>
+                </li>
+                <li class="story-step">
+                  <span class="step-no">02</span>
+                  <div><h3>Watch a clip</h3><p>Every class has a short video in its details, so you can see what it's like first.</p></div>
+                </li>
+                <li class="story-step">
+                  <span class="step-no">03</span>
+                  <div><h3>Book your spaces</h3><p>One space per child. Add your name and phone and the spaces are held straight away.</p></div>
+                </li>
+              </ol>
+            </div>
+
+            <div class="story-visual card" aria-hidden="true">
+              <div class="story-frame is-first">
+                <div class="mini-stops"><span v-for="stop in STOPS" :key="stop" class="tag">{{ stop }}</span></div>
+                <img class="big-icon" :src="icon3d('map-pin')" alt="" width="400" height="400">
+              </div>
+              <div class="story-frame">
+                <video :src="storyVideo.src" :poster="storyVideo.poster" muted loop playsinline autoplay preload="none" width="1280" height="720"></video>
+                <p class="frame-caption glass">A painting class. Stock footage by {{ storyVideo.credit }}, Pexels.</p>
+              </div>
+              <div class="story-frame">
+                <img class="big-icon" :src="icon3d('tick')" alt="" width="400" height="400">
+                <p class="frame-caption glass">Booked. Your spaces are held as soon as you submit.</p>
+              </div>
+            </div>
+          </div>
         </section>
 
-      </transition>
+        <!-- Small by design: bento grid -->
+        <section id="why" class="section" aria-labelledby="why-title">
+          <div class="container">
+            <div class="section-head">
+              <span class="label reveal">Small by design</span>
+              <h2 id="why-title" data-split="scroll">Five spaces. <span class="volt">Every</span> class.</h2>
+            </div>
+            <div class="bento">
+              <div class="tile card tile-volt t-volt reveal">
+                <span class="big-num">5</span>
+                <p>spaces in every class, so each child gets real time with their guide.</p>
+              </div>
+              <div class="tile card tile-media t-video reveal">
+                <video :src="bentoVideo.src" :poster="bentoVideo.poster" muted loop playsinline autoplay preload="none" width="1280" height="720" aria-hidden="true"></video>
+                <p class="tile-caption glass">A drumming class. Stock footage by {{ bentoVideo.credit }}, Pexels.</p>
+              </div>
+              <div class="tile card spotlight reveal" v-spotlight>
+                <div class="tile-icons" aria-hidden="true">
+                  <img :src="icon3d('rocket')" alt="" width="400" height="400"><img :src="icon3d('music')" alt="" width="400" height="400"><img :src="icon3d('chess')" alt="" width="400" height="400">
+                </div>
+                <span class="stat" v-count="lessons.length"></span>
+                <span class="stat-label">classes in five worlds</span>
+              </div>
+              <div class="tile card spotlight reveal" v-spotlight>
+                <span class="stat" v-count="teachers.length"></span>
+                <span class="stat-label">guides, each with their own classes</span>
+              </div>
+              <div class="tile card spotlight reveal" v-spotlight>
+                <span class="stat" v-count="stopCount"></span>
+                <span class="stat-label">stops along one line</span>
+              </div>
+              <div class="tile card spotlight reveal" v-spotlight>
+                <span class="stat volt">{{ priceRange ? formatPrice(priceRange.min) : '–' }}</span>
+                <span class="stat-label">a space, at the lowest</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Your guides -->
+        <section id="guides" class="section" aria-labelledby="guides-title">
+          <div class="container">
+            <div class="section-head">
+              <span class="label reveal">Your guides</span>
+              <h2 id="guides-title" data-split="scroll">Who teaches them</h2>
+              <p class="reveal">{{ guidesLine }}</p>
+            </div>
+            <ul class="guide-grid">
+              <guide-row
+                v-for="summary in teacherSummaries"
+                :key="summary.teacher._id"
+                :teacher="summary.teacher"
+                :lessons="summary.lessons"
+                @view="showTeacherLessons"
+              ></guide-row>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Close: particles, kinetic headline, one magnetic Volt action -->
+        <section id="book" class="section close" aria-labelledby="book-title">
+          <canvas ref="particles" class="particles" aria-hidden="true"></canvas>
+          <div class="container">
+            <h2 id="book-title" data-split="scroll">Spaces go <span class="volt">five</span> at a time</h2>
+            <p class="reveal">Pick your stop, choose a class, and book a space in under a minute.</p>
+            <button type="button" class="btn btn-volt btn-large" v-magnetic @click="goTo('stops')">
+              Find a class near you <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Cart + checkout ===== -->
+      <section v-else-if="page === 'cart'" class="page container" aria-labelledby="cart-heading">
+        <div class="page-head">
+          <button type="button" class="text-btn" @click="goTo('classes')"><i class="ph ph-arrow-left" aria-hidden="true"></i> Back to the classes</button>
+          <h1 id="cart-heading">Your <span class="volt">cart</span></h1>
+          <p v-if="cartCount" class="mono">{{ plural(cartCount, 'space') }} across {{ plural(cartItems.length, 'class', 'classes') }}</p>
+        </div>
+
+        <status-panel v-if="cartItems.length === 0" icon="star" title="Your cart is empty">
+          <p>Add a class or two and they'll appear here.</p>
+          <button type="button" class="btn btn-volt" @click="goTo('stops')">Find a class near you</button>
+        </status-panel>
+
+        <div v-else class="cart-layout">
+          <ul class="cart-list" aria-label="Classes in your cart" v-auto-animate>
+            <cart-item v-for="item in cartItems" :key="item.lesson._id" :item="item" :disabled="submitting" @remove="removeFromCart"></cart-item>
+          </ul>
+
+          <aside class="checkout-panel card" aria-labelledby="checkout-heading">
+            <h2 id="checkout-heading">Check out</h2>
+            <dl class="summary">
+              <div><dt>Classes</dt><dd>{{ cartItems.length }}</dd></div>
+              <div><dt>Spaces</dt><dd>{{ cartCount }}</dd></div>
+              <div class="summary-total"><dt>Total</dt><dd>{{ formatPrice(cartTotal) }}</dd></div>
+            </dl>
+            <checkout-form :total="cartTotal" :submitting="submitting" :error="submitError" @submit="submitOrder"></checkout-form>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===== Confirmation ===== -->
+      <section v-else class="page container" aria-labelledby="confirmation-heading">
+        <order-confirmation v-if="confirmedOrder" :order="confirmedOrder" @back="goTo('classes')"></order-confirmation>
+      </section>
     </main>
 
-    <!-- Lesson details pop-up: opened by "Details" -->
+    <!-- Lesson details pop-up -->
     <lesson-details
       v-if="detailsLesson"
       :key="detailsLesson._id"
@@ -291,40 +370,35 @@
       :spaces-left="spacesLeft(detailsLesson)"
       @add="addToCart"
       @show-teacher="showTeacherLessons"
-      @close="detailsLessonId = null"
+      @close="closeDetails"
     ></lesson-details>
 
-    <!-- Book again, then the footer: one ink field to close the page -->
-    <div class="field field-ink">
-      <section v-if="page === 'lessons'" class="section" aria-labelledby="close-title">
-        <div class="container close">
-          <h2 id="close-title">Spaces go five at a time</h2>
-          <button type="button" class="btn btn-on-field" @click="goTo('stops')">Find a class near you</button>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <div class="container">
-          <p class="footer-name" aria-hidden="true">Questlings</p>
-          <div class="footer-notes">
-            <p>Photos and video clips are stock images from Pexels, used under the Pexels licence. With thanks to {{ photoCredits }}.</p>
+    <footer class="footer">
+      <div class="container">
+        <p class="footer-name" aria-hidden="true">questlings<span>.</span></p>
+        <div class="footer-grid">
+          <p>Photos and video clips are stock images from Pexels, used under the Pexels licence. With thanks to {{ photoCredits }}.</p>
+          <div>
+            <p>3D icons from 3dicons.co (CC0), toned to Volt for this project. Type: Clash Display, Geist and Geist Mono. Icons: Phosphor.</p>
             <p>Questlings is a coursework project. Bookings are saved to a demo database and no payment is taken.</p>
           </div>
         </div>
-      </footer>
-    </div>
+      </div>
+    </footer>
 
     <p class="visually-hidden" aria-live="polite">{{ announcement }}</p>
   </div>
 
-  <!-- Order matters: settings and helpers first, then components, then the app that uses them. -->
+  <!-- Order matters: settings and helpers first, then motion, then components, then the app that uses them. -->
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/helpers.js"></script>
   <script src="js/media.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/components/status-panel.js"></script>
   <script src="js/components/hero-section.js"></script>
   <script src="js/components/stop-picker.js"></script>
+  <script src="js/components/world-rail.js"></script>
   <script src="js/components/lesson-card.js"></script>
   <script src="js/components/lesson-details.js"></script>
   <script src="js/components/world-selector.js"></script>
