@@ -11,12 +11,12 @@ const CartItem = {
 
   template: /* html */ `
     <li class="cart-item" :class="'world-' + item.lesson.world">
-      <img class="lesson-art" :src="imageUrl(item.lesson.image)" alt="" width="120" height="90">
+      <img :src="imageUrl(item.lesson.image)" alt="" width="120" height="90">
 
       <div>
-        <p class="world-label">{{ worldName(item.lesson.world) }}</p>
+        <span class="world-tag">{{ worldName(item.lesson.world) }}</span>
         <h2>{{ item.lesson.title }}</h2>
-        <p class="cart-item-meta">{{ item.lesson.topic }} · {{ item.lesson.location }}</p>
+        <p class="lesson-meta">{{ item.lesson.topic }} · {{ item.lesson.location }}</p>
       </div>
 
       <div class="cart-item-row">
@@ -24,7 +24,7 @@ const CartItem = {
           {{ formatPrice(item.lesson.price) }} × {{ plural(item.quantity, 'space') }}
           <strong>{{ formatPrice(item.lineTotal) }}</strong>
         </p>
-        <button type="button" class="btn btn-secondary btn-small" :disabled="disabled" @click="$emit('remove', item.lesson)">
+        <button type="button" class="btn btn-quiet btn-small" :disabled="disabled" @click="$emit('remove', item.lesson)">
           <i class="fa fa-minus" aria-hidden="true"></i>
           Remove one space<span class="visually-hidden"> from {{ item.lesson.title }}</span>
         </button>

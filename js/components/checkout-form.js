@@ -60,14 +60,14 @@ const CheckoutForm = {
 
   template: /* html */ `
     <form @submit.prevent="submit" novalidate>
-      <div class="field" :class="{ 'is-invalid': nameError, 'is-valid': nameValid }">
+      <div class="form-field" :class="{ 'is-invalid': nameError }">
         <label class="field-label" for="checkout-name">Name</label>
         <input id="checkout-name" class="input" type="text" v-model="name" @blur="touched.name = true"
                autocomplete="given-name" maxlength="50" aria-describedby="name-help" :aria-invalid="nameError ? 'true' : 'false'">
         <p id="name-help" class="field-help">{{ nameError || 'Letters only, no spaces.' }}</p>
       </div>
 
-      <div class="field" :class="{ 'is-invalid': phoneError, 'is-valid': phoneValid }">
+      <div class="form-field" :class="{ 'is-invalid': phoneError }">
         <label class="field-label" for="checkout-phone">Phone</label>
         <input id="checkout-phone" class="input" type="tel" inputmode="numeric" v-model="phone" @blur="touched.phone = true"
                autocomplete="tel" maxlength="15" aria-describedby="phone-help" :aria-invalid="phoneError ? 'true' : 'false'">
@@ -75,10 +75,10 @@ const CheckoutForm = {
       </div>
 
       <p v-if="error" class="form-error" role="alert">
-        <i class="fa fa-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
+        {{ error }}
       </p>
 
-      <button type="submit" class="btn btn-primary btn-block" :disabled="!canSubmit">
+      <button type="submit" class="btn btn-block" :disabled="!canSubmit">
         <template v-if="submitting"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Submitting…</template>
         <template v-else>Submit booking · {{ formatPrice(total) }}</template>
       </button>

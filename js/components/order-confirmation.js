@@ -21,23 +21,20 @@ const OrderConfirmation = {
   },
 
   template: /* html */ `
-    <div class="confirmation-card">
-      <div class="confirmation-badge"><i class="fa fa-check" aria-hidden="true"></i></div>
-      <h1 id="confirmation-heading" ref="heading" tabindex="-1">Your next adventure is booked!</h1>
-      <p>Thanks, {{ order.name }}. Your order has been submitted successfully.</p>
-      <p class="order-ref">Order reference {{ reference }}</p>
+    <div class="confirmation">
+      <h1 id="confirmation-heading" ref="heading" tabindex="-1">Booked.</h1>
+      <p class="confirmation-lede">Thanks, {{ order.name }}. Your spaces are held and your booking has been submitted.</p>
+      <p class="order-ref">Booking reference {{ reference }}</p>
 
       <ul class="confirmation-items">
         <li v-for="item in order.items" :key="item.lessonId">
           <span>{{ item.title }} × {{ item.quantity }}</span>
-          <span>{{ formatPrice(item.price * item.quantity) }}</span>
+          <span class="num">{{ formatPrice(item.price * item.quantity) }}</span>
         </li>
-        <li class="total"><span>Total</span><span>{{ formatPrice(order.total) }}</span></li>
+        <li class="total"><span>Total</span><span class="num">{{ formatPrice(order.total) }}</span></li>
       </ul>
 
-      <button type="button" class="btn btn-primary" @click="$emit('back')">
-        <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to activities
-      </button>
+      <button type="button" class="btn" @click="$emit('back')">Back to the classes</button>
     </div>
   `,
 };
