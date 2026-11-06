@@ -1,5 +1,5 @@
-// "Pick your stop": the four neighbourhoods drawn as stops on one line.
-// Tapping a stop lists the classes that meet there, with live spaces and an Add to Cart button.
+// "Pick your stop": the four neighbourhoods as stops on one line, with a beam of light
+// travelling along it. Tapping a stop lists the classes that meet there, with live spaces.
 const StopPicker = {
   props: {
     lessons: { type: Array, default: () => [] },
@@ -13,15 +13,12 @@ const StopPicker = {
   emits: ['add', 'details', 'browse'],
 
   data() {
-    return {
-      chosen: null, // stop name the visitor picked
-      waiting: true, // the line hasn't drawn yet
-    };
+    return { chosen: null };
   },
 
   computed: {
     stops() {
-      // Any location not on the line (e.g. added later by an admin) goes on the end.
+      // Any location not on the line (e.g. added later) goes on the end.
       const extra = [...new Set(this.lessons.map((lesson) => lesson.location))].filter((name) => !STOPS.includes(name));
       return [...STOPS, ...extra].map((name) => ({
         name,
@@ -39,6 +36,7 @@ const StopPicker = {
 
   methods: {
     formatPrice,
+    icon3d,
     imageUrl,
     plural,
     worldName,
@@ -54,90 +52,70 @@ const StopPicker = {
     },
   },
 
-  mounted() {
-    // Draw the line when it scrolls into view. Without IntersectionObserver, or if it never
-    // fires, everything simply shows: nothing stays hidden behind the animation.
-    const reveal = () => {
-      this.waiting = false;
-    };
-    if (!('IntersectionObserver' in window)) return reveal();
-    this.observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        reveal();
-        this.observer.disconnect();
-      }
-    }, { threshold: 0.4 });
-    this.observer.observe(this.$refs.route);
-    this.fallback = setTimeout(reveal, 2500);
-  },
-
-  beforeUnmount() {
-    if (this.observer) this.observer.disconnect();
-    clearTimeout(this.fallback);
-  },
-
   template: /* html */ `
     <section id="stops" class="section" aria-labelledby="stops-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="stops-title">Pick your stop</h2>
-          <p>Four neighbourhoods on one line. Tap the one nearest you to see what's on there.</p>
+          <span class="label reveal">Pick your stop</span>
+          <h2 id="stops-title" data-split="scroll">Four stops, <span class="volt">one line</span></h2>
+          <p class="reveal">Golders Green, Brent Cross, Hendon and Colindale sit in a row on the map. Tap the one nearest you.</p>
         </div>
 
-        <div ref="route" class="route" :class="{ 'is-waiting': waiting }" role="group" aria-label="Neighbourhoods">
+        <div class="route reveal" role="group" aria-label="Neighbourhoods">
+          <span class="route-line" aria-hidden="true"></span>
           <button
-            v-for="(stop, i) in stops"
+            v-for="stop in stops"
             :key="stop.name"
             type="button"
             class="stop"
-            :style="{ '--i': i }"
             :aria-pressed="current && current.name === stop.name"
             @click="chosen = stop.name"
           >
-            <span class="stop-dot" aria-hidden="true"></span>
+            <span class="stop-dot" aria-hidden="true"><img :src="icon3d('map-pin')" alt="" width="400" height="400"></span>
             <span class="stop-name">{{ stop.name }}</span>
             <span class="stop-count">{{ loading ? '…' : plural(stop.lessons.length, 'class', 'classes') }}</span>
           </button>
         </div>
 
-        <div class="stop-results-head">
-          <h3>{{ current ? current.name : '' }}</h3>
-          <button v-if="lessons.length" type="button" class="link-button" @click="$emit('browse')">
-            See all {{ lessons.length }} classes
-          </button>
-        </div>
-
-        <ul v-if="loading" aria-label="Loading classes">
-          <li v-for="n in 3" :key="n" class="class-row">
-            <div class="skeleton-photo"></div>
-            <div><div class="skeleton-line wide"></div><div class="skeleton-line short"></div></div>
+        <ul v-if="loading" class="stop-results" aria-label="Loading classes">
+          <li v-for="n in 3" :key="n" class="class-row card">
+            <div class="skeleton photo square"></div>
+            <div><div class="skeleton line wide"></div><div class="skeleton line short"></div></div>
           </li>
         </ul>
 
-        <p v-else-if="current && current.lessons.length === 0" class="status-panel">
-          No classes meet here at the moment.
-        </p>
+        <p v-else-if="current && current.lessons.length === 0" class="status-panel">No classes meet here at the moment.</p>
 
-        <ul v-else-if="current" aria-live="polite">
-          <li v-for="lesson in current.lessons" :key="lesson._id" class="class-row" :class="'world-' + lesson.world">
-            <img :src="imageUrl(lesson.image)" alt="" width="160" height="120" loading="lazy">
-            <div class="class-row-main">
-              <span class="world-tag">{{ worldName(lesson.world) }}</span>
-              <h4 class="class-row-title">{{ lesson.title }}</h4>
+        <ul v-else-if="current" class="stop-results" aria-live="polite" v-auto-animate>
+          <li
+            v-for="lesson in current.lessons"
+            :key="lesson._id"
+            class="class-row card spotlight"
+            v-spotlight
+            v-motion="{ hover: { y: -3 }, press: { scale: 0.985 } }"
+          >
+            <img class="thumb" :src="imageUrl(lesson.image)" alt="" width="240" height="240" loading="lazy">
+            <div>
+              <span class="tag">{{ worldName(lesson.world) }}</span>
+              <h3 class="class-row-title">{{ lesson.title }}</h3>
               <p class="class-row-meta">{{ lesson.topic }}<template v-if="teacherName(lesson)"> · with {{ teacherName(lesson) }}</template></p>
             </div>
             <div class="class-row-actions">
               <p class="price">{{ formatPrice(lesson.price) }} <small>a space</small></p>
-              <p class="spaces" :class="{ 'is-low': spacesLeft(lesson) <= 2 }">{{ spacesText(lesson) }}</p>
-              <button type="button" class="btn btn-small" :disabled="spacesLeft(lesson) <= 0" @click="$emit('add', lesson)">
+              <p class="spaces" :class="{ 'is-low': spacesLeft(lesson) > 0 && spacesLeft(lesson) <= 2, 'is-none': spacesLeft(lesson) === 0 }">{{ spacesText(lesson) }}</p>
+              <button type="button" class="btn btn-small btn-outline-volt" :disabled="spacesLeft(lesson) <= 0" @click="$emit('add', lesson)">
                 {{ addLabel(lesson) }}<span class="visually-hidden">: {{ lesson.title }}</span>
               </button>
-              <button type="button" class="link-button" @click="$emit('details', lesson)">
+              <button type="button" class="text-btn" @click="$emit('details', lesson)">
                 Details<span class="visually-hidden"> for {{ lesson.title }}</span>
               </button>
             </div>
           </li>
         </ul>
+
+        <button v-if="lessons.length" type="button" class="text-btn see-all" @click="$emit('browse')">
+          See all {{ lessons.length }} classes <i class="ph ph-arrow-right" aria-hidden="true"></i>
+        </button>
       </div>
     </section>
   `,

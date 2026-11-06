@@ -42,3 +42,25 @@ const PHOTO_CREDITS = [
   'DMG Visual Studio', 'nn.TON.nn', 'Anastasia Shuraeva', 'Keira Burton', 'Katerina Holmes',
   'Stephen Tettey Atsu', 'MART PRODUCTION', 'Gustavo Fring', 'Kampus Production', 'RDNE Stock project',
 ];
+
+// 3D icons: CC0 renders from 3dicons.co, toned to Volt for this project (images/3d/*.webp).
+const ICONS = {
+  robot: 'rocket', game: 'computer', science: 'lab', paint: 'paint-kit', clay: 'tea-cup', music: 'music',
+  dance: 'headphone', football: 'trophy', chess: 'chess', numbers: 'calculator', story: 'pencil', voice: 'mic',
+};
+
+const WORLD_ICONS = {
+  inventor: 'rocket', creator: 'color-palette', rhythm: 'music', champion: 'trophy', discovery: 'bulb',
+};
+
+function icon3d(name) {
+  return `images/3d/${name}.webp`;
+}
+
+function lessonIcon(lesson) {
+  return icon3d(ICONS[mediaKey(lesson)] || 'star');
+}
+
+function worldIcon(key) {
+  return icon3d(WORLD_ICONS[key] || 'star');
+}

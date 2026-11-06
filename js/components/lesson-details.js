@@ -42,6 +42,7 @@ const LessonDetails = {
   methods: {
     formatPrice,
     imageUrl,
+    lessonIcon,
     teacherFullName,
     worldName,
 
@@ -76,44 +77,45 @@ const LessonDetails = {
   },
 
   template: /* html */ `
-    <dialog ref="dialog" class="details-dialog" :class="'world-' + lesson.world"
+    <dialog ref="dialog" class="details-dialog" data-lenis-prevent
             aria-labelledby="details-title" @close="$emit('close')" @click="closeOnBackdrop">
       <div class="dialog-close">
-        <button type="button" aria-label="Close" @click="close"><i class="fa fa-times" aria-hidden="true"></i></button>
+        <button type="button" class="icon-btn" aria-label="Close" @click="close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
 
       <div class="details-inner">
         <div class="details-media">
+          <img class="photo vt-photo" :src="imageUrl(lesson.image)" alt="" width="1000" height="750">
           <video v-if="video" :src="video.src" :poster="video.poster" controls playsinline preload="none"
-                 width="1280" height="720" :aria-label="'Clip: ' + lesson.topic"></video>
-          <img v-else :src="imageUrl(lesson.image)" alt="" width="1000" height="750">
-          <p v-if="video">Watch before you book. Stock footage of a {{ lesson.topic.toLowerCase() }} class by {{ video.credit }}, Pexels.</p>
+                 width="1280" height="720" :aria-label="'Clip: ' + lesson.topic" class="details-clip"></video>
+          <img class="badge-icon" :src="lessonIcon(lesson)" alt="" width="400" height="400">
+          <p v-if="video" class="media-credit">Watch before you book: stock footage of a {{ lesson.topic.toLowerCase() }} class by {{ video.credit }}, Pexels.</p>
         </div>
 
         <div class="details-body">
-          <span class="world-tag">{{ worldName(lesson.world) }}</span>
+          <span class="tag">{{ worldName(lesson.world) }}</span>
           <h2 id="details-title" class="details-title">{{ lesson.title }}</h2>
-          <p>{{ lesson.description }}</p>
+          <p class="lesson-desc">{{ lesson.description }}</p>
 
           <dl class="details-facts">
             <div><dt>Subject</dt><dd>{{ lesson.topic }}</dd></div>
             <div><dt>Where</dt><dd>{{ lesson.location }}</dd></div>
-            <div><dt>Price</dt><dd>{{ formatPrice(lesson.price) }} a space</dd></div>
-            <div><dt>Spaces left</dt><dd>{{ spacesLeft }}<template v-if="inCart"> ({{ inCart }} in your cart)</template></dd></div>
-            <div><dt>Enrolment</dt><dd aria-live="polite">{{ purchasedText }}</dd></div>
+            <div class="is-volt"><dt>Price</dt><dd>{{ formatPrice(lesson.price) }} a space</dd></div>
+            <div class="is-volt"><dt>Spaces left</dt><dd>{{ spacesLeft }}<template v-if="inCart"> ({{ inCart }} in cart)</template></dd></div>
+            <div class="is-volt"><dt>Enrolment</dt><dd aria-live="polite">{{ purchasedText }}</dd></div>
           </dl>
 
           <div v-if="teacher" class="details-teacher">
-            <img :src="imageUrl(teacher.avatar)" alt="" width="64" height="64">
+            <img :src="lessonIcon(lesson)" alt="" width="400" height="400">
             <div>
               <p><strong>With {{ teacherFullName(teacher) }}</strong></p>
               <p>{{ teacher.bio }}</p>
-              <button type="button" class="link-button" @click="showTeacher">All of {{ teacher.firstName }}'s classes</button>
+              <button type="button" class="text-btn" @click="showTeacher">All of {{ teacher.firstName }}'s classes <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
             </div>
           </div>
 
-          <button type="button" class="btn btn-block" :disabled="!canAdd" @click="$emit('add', lesson)">
-            {{ buttonLabel }}
+          <button type="button" class="btn btn-volt btn-large btn-block" :disabled="!canAdd" @click="$emit('add', lesson)">
+            <i v-if="canAdd" class="ph ph-plus" aria-hidden="true"></i> {{ buttonLabel }}
           </button>
         </div>
       </div>
