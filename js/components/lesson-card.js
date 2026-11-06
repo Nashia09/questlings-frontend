@@ -1,5 +1,5 @@
-// One activity in the grid. The parent owns the cart, so this card only shows numbers
-// it is given and emits "add" when the button is clicked.
+// One class in the grid. The parent owns the cart, so this card only shows numbers
+// it is given and emits "add" or "details" when a button is clicked.
 const LessonCard = {
   props: {
     lesson: { type: Object, required: true },
@@ -21,7 +21,7 @@ const LessonCard = {
 
     buttonLabel() {
       if (this.canAdd) return 'Add to Cart';
-      return this.lesson.space === 0 ? 'Fully booked' : 'All spaces in your cart';
+      return this.lesson.space === 0 ? 'Fully booked' : 'All in your cart';
     },
   },
 
@@ -29,38 +29,32 @@ const LessonCard = {
 
   template: /* html */ `
     <article class="lesson-card" :class="'world-' + lesson.world">
-      <div class="lesson-art">
-        <img :src="imageUrl(lesson.image)" alt="" width="400" height="300" loading="lazy">
+      <div class="lesson-photo">
+        <img :src="imageUrl(lesson.image)" alt="" width="1000" height="750" loading="lazy">
+        <span class="world-tag">{{ worldName(lesson.world) }}</span>
       </div>
 
       <div class="lesson-body">
-        <p class="world-label">{{ worldName(lesson.world) }}</p>
         <h3 class="lesson-title">{{ lesson.title }}</h3>
-        <p class="lesson-subject">{{ lesson.topic }}</p>
         <p class="lesson-meta">
-          <span><i class="fa fa-map-marker" aria-hidden="true"></i>{{ lesson.location }}</span>
-          <span v-if="teacherName"><i class="fa fa-user-o" aria-hidden="true"></i>With {{ teacherName }}</span>
+          {{ lesson.topic }} · {{ lesson.location }}<template v-if="teacherName"> · with {{ teacherName }}</template>
         </p>
-        <p class="lesson-description">{{ lesson.description }}</p>
+        <p>{{ lesson.description }}</p>
 
         <div class="lesson-facts">
-          <p class="price"><strong>{{ formatPrice(lesson.price) }}</strong> per space</p>
-          <p class="spaces" :class="{ 'is-low': spacesLeft > 0 && spacesLeft <= 2, 'is-none': spacesLeft === 0 }">
-            {{ spacesText }}
-          </p>
+          <p class="price">{{ formatPrice(lesson.price) }} <small>a space</small></p>
+          <p class="spaces" :class="{ 'is-low': spacesLeft <= 2 }">{{ spacesText }}</p>
         </div>
+        <p v-if="inCart" class="in-cart">{{ inCart }} in your cart</p>
 
-        <p v-if="inCart" class="in-cart">
-          <i class="fa fa-check-circle" aria-hidden="true"></i> {{ inCart }} in your cart
-        </p>
-
-        <button type="button" class="btn btn-primary btn-block lesson-action" :disabled="!canAdd" @click="$emit('add', lesson)">
-          <i v-if="canAdd" class="fa fa-plus" aria-hidden="true"></i>
-          {{ buttonLabel }}<span class="visually-hidden">: {{ lesson.title }}</span>
-        </button>
-        <button type="button" class="text-link details-link" @click="$emit('details', lesson)">
-          View details<span class="visually-hidden"> for {{ lesson.title }}</span>
-        </button>
+        <div class="card-actions">
+          <button type="button" class="btn btn-small" :disabled="!canAdd" @click="$emit('add', lesson)">
+            {{ buttonLabel }}<span class="visually-hidden">: {{ lesson.title }}</span>
+          </button>
+          <button type="button" class="link-button" @click="$emit('details', lesson)">
+            Details<span class="visually-hidden"> for {{ lesson.title }}</span>
+          </button>
+        </div>
       </div>
     </article>
   `,

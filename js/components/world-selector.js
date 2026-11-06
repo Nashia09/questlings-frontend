@@ -1,4 +1,4 @@
-// The row of illustrated islands. Picking one filters the activities to that skill world.
+// The five skill worlds as colour chips. Picking one filters the classes to that world.
 // Works with v-model: the selected world key ('' means every world).
 const WorldSelector = {
   props: {
@@ -9,38 +9,32 @@ const WorldSelector = {
   emits: ['update:modelValue'],
 
   computed: {
-    options() {
-      const total = Object.values(this.counts).reduce((sum, n) => sum + n, 0);
-      return [
-        { key: '', name: 'All worlds', blurb: 'Every activity', image: 'all', count: total },
-        ...WORLDS.map((world) => ({ ...world, image: world.key, count: this.counts[world.key] || 0 })),
-      ];
-    },
-  },
-
-  methods: {
-    plural,
-
-    select(key) {
-      this.$emit('update:modelValue', key);
+    total() {
+      return Object.values(this.counts).reduce((sum, n) => sum + n, 0);
     },
   },
 
   template: /* html */ `
-    <div class="world-selector" role="group" aria-label="Skill worlds">
+    <div class="world-chips" role="group" aria-label="Skill worlds">
+      <button type="button" class="world-chip field-ink" :aria-pressed="modelValue === ''" @click="$emit('update:modelValue', '')">
+        Every world <span class="num">{{ total }}</span>
+      </button>
       <button
-        v-for="option in options"
-        :key="option.key || 'all'"
+        v-for="world in WORLDS"
+        :key="world.key"
         type="button"
-        class="world-option"
-        :class="option.key ? 'world-' + option.key : 'world-all'"
-        :aria-pressed="modelValue === option.key"
-        @click="select(option.key)"
+        class="world-chip"
+        :class="'world-' + world.key"
+        :aria-pressed="modelValue === world.key"
+        @click="$emit('update:modelValue', world.key)"
       >
-        <img :src="'images/worlds/' + option.image + '.svg'" alt="" width="120" height="90">
-        <span class="world-option-name">{{ option.name }}</span>
-        <span class="world-option-count">{{ plural(option.count, 'activity', 'activities') }}</span>
+        {{ world.name }} <span class="num">{{ counts[world.key] || 0 }}</span>
       </button>
     </div>
   `,
+
+  // Templates can't read globals, so expose the list.
+  data() {
+    return { WORLDS };
+  },
 };
