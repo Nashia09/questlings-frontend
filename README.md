@@ -4,7 +4,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 
 - **Vue 3 from the CDN** (`vue.global.js` from unpkg), using the Options API. No npm, no build step.
 - `fetch()` with promises for every API call. No Axios.
-- **three.js** (r170, from jsDelivr) for the 3D islands in the hero only. It's loaded on demand and nothing else depends on it.
+- Real photos and video clips of children's classes from Pexels (credited in the footer). The look is described in [DESIGN.md](DESIGN.md).
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
 
 ## Run it locally
@@ -22,24 +22,27 @@ To use a different API while running locally, add `?api=` to the address:
 ## How it's organised
 
 ```
-index.html                  page layout: header, activities, teachers, cart + checkout, confirmation
-css/style.css               design tokens (colours, type, radii) and all styles
-images/worlds/              the five skill-world islands (+ "all worlds")
+index.html                  page layout: hero, pick your stop, all classes, how booking works,
+                            guides, where we meet, cart + checkout, confirmation
+css/style.css               design tokens (colour, type, space) and all styles
+DESIGN.md                   the design system in words: idea, colours, type, shape, motion
+images/stills/              still frames shown before each video clip plays
 js/config.js                API address (local vs Render, or ?api=…)
 js/api.js                   apiRequest(): fetch + JSON + error handling
-js/helpers.js               WORLDS list, formatPrice, plural, worldName, imageUrl
-js/hero-scene.js            three.js archipelago (an ES module, loaded only when the hero shows)
+js/helpers.js               WORLDS and STOPS lists, formatPrice, plural, worldName, imageUrl
+js/media.js                 hero clip, one preview clip per class, photo credits
 js/components/
-  hero-section.js           headline, buttons, live stats and the 3D island stage
-  lesson-card.js            one activity card; emits "add" and "details"
-  lesson-details.js         pop-up with full details + enrolment count
-  world-selector.js         the island buttons (works with v-model)
-  teacher-card.js           one teacher on "Meet the teachers"; emits "view"
+  hero-section.js           headline, one action and the hero clip
+  stop-picker.js            "Pick your stop": the route line and the classes at each stop
+  lesson-card.js            one class in the grid; emits "add" and "details"
+  lesson-details.js         pop-up with a preview clip, the facts and the enrolment count
+  world-selector.js         the five skill worlds as colour chips (works with v-model)
+  guide-row.js              one teacher in "Who teaches them"; emits "view"
   cart-item.js              one cart line; emits "remove"
   checkout-form.js          name + phone validation; emits "submit"
-  order-confirmation.js     booked! screen with order reference
-  status-panel.js           empty / error message box
-js/app.js                   root Vue app: lessons, cart, sorting, checkout flow
+  order-confirmation.js     booked! screen with booking reference
+  status-panel.js           empty / error message
+js/app.js                   root Vue app: lessons, cart, sorting, filters, checkout flow
 ```
 
 The scripts load in that order at the bottom of `index.html`, so each file can use what the files before it define.
@@ -51,7 +54,7 @@ The **root app owns the state**; components only display what they're given (pro
 - `searchTerm`, `teacherFilter`, `worldFilter`: what the visitor is filtering by
 - `matches`: which lessons the backend said match the search/teacher
 - `sortBy` / `sortOrder`: subject, location, price or spaces, ascending or descending
-- `page`: `lessons`, `teachers`, `cart` or `confirmation`
+- `page`: `lessons`, `cart` or `confirmation`
 
 ## Assessed features: where to find them
 
@@ -65,19 +68,18 @@ The **root app owns the state**; components only display what they're given (pro
 | Checkout validation (name letters only, phone digits only) | `checkout-form.js` |
 | POST order, PUT lesson spaces, confirmation | `submitOrder` in `app.js` |
 | **Challenge:** search as you type, answered by the backend | search box in `index.html`, `matchQuery` watcher + `fetchMatches` in `app.js` |
-| **Challenge:** teachers and their lessons | teacher filter + "Meet the teachers" page in `index.html`, `teacher-card.js`, `showTeacherLessons` |
+| **Challenge:** teachers and their lessons | teacher filter + "Who teaches them" in `index.html`, `guide-row.js`, `showTeacherLessons` |
 | **Challenge:** enrolment (spaces purchased per lesson) | `lesson-details.js` calls `GET /enrolment/:lessonid` |
 
-## The 3D hero
+## The landing page
 
-The hero shows the five skill worlds as floating low-poly islands, built in code from simple three.js shapes (no model files). Each island bobs gently, the camera follows the mouse a little, and clicking an island (or its label) shows that world's activities.
-
-- `hero-section.js` loads `hero-scene.js` with `import()` when the hero appears, so three.js isn't downloaded on other pages.
-- The island labels are real HTML buttons, so they work with the keyboard and screen readers. The scene moves them every frame so they stay under their islands.
-- Animation pauses when the hero is scrolled out of view or the tab is hidden, and stops completely for visitors who prefer reduced motion.
-- Leaving the page disposes of the scene (geometry, materials and the WebGL context).
-- If WebGL isn't available or three.js can't be downloaded, a flat illustration is shown instead.
-- The stats (activities, teachers, locations, starting price) are worked out from the real lesson data.
+- **Hero:** the headline, one sentence with the real price range and one action, beside a muted,
+  looping clip of a children's class (with a Pause button; no autoplay for reduced motion).
+- **Pick your stop:** the four neighbourhoods drawn as stops on one line. Tapping a stop lists the
+  classes that meet there, with live spaces and Add to Cart. It opens on the busiest stop.
+- **All classes:** search, teacher, sort and world filters over the full grid.
+- **How booking works, Who teaches them, Where we meet:** worked out from the real data (stop
+  lists, price range, guide count), so they stay true when the catalogue changes.
 
 ## Search and filters
 
