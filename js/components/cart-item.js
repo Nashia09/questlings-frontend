@@ -10,22 +10,22 @@ const CartItem = {
   methods: { formatPrice, imageUrl, plural, worldName },
 
   template: /* html */ `
-    <li class="cart-item" :class="'world-' + item.lesson.world">
-      <img :src="imageUrl(item.lesson.image)" alt="" width="120" height="90">
+    <li class="cart-item card">
+      <img class="thumb" :src="imageUrl(item.lesson.image)" alt="" width="240" height="240">
 
       <div>
-        <span class="world-tag">{{ worldName(item.lesson.world) }}</span>
+        <span class="tag">{{ worldName(item.lesson.world) }}</span>
         <h2>{{ item.lesson.title }}</h2>
         <p class="lesson-meta">{{ item.lesson.topic }} · {{ item.lesson.location }}</p>
       </div>
 
       <div class="cart-item-row">
-        <p class="cart-item-sum">
+        <p class="cart-item-sum mono">
           {{ formatPrice(item.lesson.price) }} × {{ plural(item.quantity, 'space') }}
-          <strong>{{ formatPrice(item.lineTotal) }}</strong>
+          <strong class="volt">{{ formatPrice(item.lineTotal) }}</strong>
         </p>
-        <button type="button" class="btn btn-quiet btn-small" :disabled="disabled" @click="$emit('remove', item.lesson)">
-          <i class="fa fa-minus" aria-hidden="true"></i>
+        <button type="button" class="btn btn-small" :disabled="disabled" @click="$emit('remove', item.lesson)">
+          <i class="ph ph-minus" aria-hidden="true"></i>
           Remove one space<span class="visually-hidden"> from {{ item.lesson.title }}</span>
         </button>
       </div>

@@ -78,8 +78,8 @@ const CheckoutForm = {
         {{ error }}
       </p>
 
-      <button type="submit" class="btn btn-block" :disabled="!canSubmit">
-        <template v-if="submitting"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Submitting…</template>
+      <button type="submit" class="btn btn-volt btn-large btn-block" :disabled="!canSubmit">
+        <template v-if="submitting"><i class="ph ph-circle-notch ph-spin" aria-hidden="true"></i> Submitting…</template>
         <template v-else>Submit booking · {{ formatPrice(total) }}</template>
       </button>
       <p class="checkout-note">You won't be charged at this step.</p>
