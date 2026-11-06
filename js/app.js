@@ -5,10 +5,11 @@
 const app = Vue.createApp({
   components: {
     HeroSection,
+    StopPicker,
     LessonCard,
     LessonDetails,
     WorldSelector,
-    TeacherCard,
+    GuideRow,
     CartItem,
     CheckoutForm,
     OrderConfirmation,
@@ -17,7 +18,7 @@ const app = Vue.createApp({
 
   data() {
     return {
-      page: 'lessons', // 'lessons' | 'teachers' | 'cart' | 'confirmation'
+      page: 'lessons', // 'lessons' | 'cart' | 'confirmation'
       scrollTarget: null, // element id to scroll to once the next page has appeared
 
       // Every lesson, loaded once. Searching never replaces this list, so the cart
@@ -163,6 +164,34 @@ const app = Vue.createApp({
     detailsLesson() {
       return this.lessonsById[this.detailsLessonId] || null;
     },
+
+    // ---------- Landing page facts, all worked out from the real data ----------
+
+    stopSummaries() {
+      const extra = [...new Set(this.lessons.map((lesson) => lesson.location))].filter((name) => !STOPS.includes(name));
+      return [...STOPS, ...extra].map((name) => ({
+        name,
+        titles: this.lessons.filter((lesson) => lesson.location === name).map((lesson) => lesson.title),
+      }));
+    },
+
+    priceRange() {
+      if (!this.lessons.length) return null;
+      const prices = this.lessons.map((lesson) => lesson.price);
+      return { min: Math.min(...prices), max: Math.max(...prices) };
+    },
+
+    guidesLine() {
+      const counts = new Set(this.teacherSummaries.map((summary) => summary.lessons.length));
+      const each = counts.size === 1 ? `, each running ${plural([...counts][0], 'class', 'classes')}` : '';
+      return this.teachers.length
+        ? `${plural(this.teachers.length, 'guide', 'guides')}${each}. Tap a class to see everything that guide runs.`
+        : 'Tap a class to see everything that guide runs.';
+    },
+
+    photoCredits() {
+      return PHOTO_CREDITS.join(', ');
+    },
   },
 
   watch: {
@@ -249,18 +278,17 @@ const app = Vue.createApp({
       this.worldFilter = '';
     },
 
-    // From a teacher card or the details pop-up: show every lesson that teacher runs.
+    // From "Your guides" or the details pop-up: show every class that teacher runs.
     showTeacherLessons(teacherId) {
       this.searchTerm = '';
       this.worldFilter = '';
       this.teacherFilter = teacherId;
-      this.showPage('lessons', 'activities');
+      this.goTo('classes');
     },
 
-    // From an island in the hero: show that world's activities.
-    exploreWorld(worldKey) {
-      this.worldFilter = worldKey;
-      this.showPage('lessons', 'activities');
+    // In-page links ("Classes", "Find a class near you"): come back to the main page if needed, then scroll.
+    goTo(id) {
+      this.showPage('lessons', id);
     },
 
     openDetails(lesson) {
