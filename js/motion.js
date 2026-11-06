@@ -31,6 +31,13 @@ function scrollToId(id, immediate = false) {
   }
 }
 
+// "Scroll down" by voice: most of a screen at a time.
+function scrollByScreen(direction) {
+  const top = window.scrollY + direction * window.innerHeight * 0.8;
+  if (lenis) lenis.scrollTo(Math.max(0, top), { duration: 1 });
+  else window.scrollTo({ top, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+}
+
 // Modals scroll natively: pause Lenis while one is open.
 function pauseSmoothScroll(paused) {
   if (!lenis) return;

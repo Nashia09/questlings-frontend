@@ -373,6 +373,18 @@
       @close="closeDetails"
     ></lesson-details>
 
+    <!-- "Ask Questlings": voice or typed requests, Quest Planner, hands-free navigation -->
+    <voice-assistant
+      v-if="!loading && !loadError"
+      :lessons="lessons"
+      :spaces-left="spacesLeft"
+      :cart-items="cartItems"
+      :cart-total="cartTotal"
+      @action="runAssistantAction"
+      @add-many="addManyToCart"
+      @details="openDetails"
+    ></voice-assistant>
+
     <footer class="footer">
       <div class="container">
         <p class="footer-name" aria-hidden="true">questlings<span>.</span></p>
@@ -395,6 +407,7 @@
   <script src="js/helpers.js"></script>
   <script src="js/media.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/voice.js"></script>
   <script src="js/components/status-panel.js"></script>
   <script src="js/components/hero-section.js"></script>
   <script src="js/components/stop-picker.js"></script>
@@ -406,6 +419,7 @@
   <script src="js/components/cart-item.js"></script>
   <script src="js/components/checkout-form.js"></script>
   <script src="js/components/order-confirmation.js"></script>
+  <script src="js/components/voice-assistant.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

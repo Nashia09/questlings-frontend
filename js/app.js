@@ -16,6 +16,7 @@ const app = Vue.createApp({
     CheckoutForm,
     OrderConfirmation,
     StatusPanel,
+    VoiceAssistant,
   },
 
   data() {
@@ -360,6 +361,11 @@ const app = Vue.createApp({
       }
     },
 
+    // From the assistant: several spaces at once (a Quest Plan can hold the same class twice).
+    addManyToCart(lessons) {
+      lessons.forEach((lesson) => this.addToCart(lesson));
+    },
+
     removeFromCart(lesson) {
       const quantity = this.quantityInCart(lesson._id) - 1;
       if (quantity > 0) {
@@ -368,6 +374,24 @@ const app = Vue.createApp({
         delete this.cart[lesson._id];
       }
       this.announce(`Removed one space from ${lesson.title}.`);
+    },
+
+    // ---------- Assistant ----------
+
+    // Carry out what the assistant understood (adding and opening classes come as their own events).
+    runAssistantAction(action) {
+      if (action.type === 'navigate') {
+        if (action.target === 'cart') this.showPage('cart');
+        else this.goTo(action.target === 'home' ? 'top' : action.target);
+      } else if (action.type === 'sort') {
+        this.sortBy = action.by;
+        this.sortOrder = action.order;
+        this.goTo('classes');
+      } else if (action.type === 'theme') {
+        if (this.theme !== action.theme) this.toggleTheme();
+      } else if (action.type === 'scroll') {
+        scrollByScreen(action.direction === 'up' ? -1 : 1);
+      }
     },
 
     // ---------- Pages ----------
