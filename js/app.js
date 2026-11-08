@@ -17,6 +17,8 @@ const app = Vue.createApp({
     OrderConfirmation,
     StatusPanel,
     VoiceAssistant,
+    AccountDialog,
+    MyBookings,
   },
 
   data() {
@@ -69,6 +71,14 @@ const app = Vue.createApp({
       confirmedOrder: null,
 
       announcement: '', // read out by screen readers
+
+      // Accounts (optional; guest checkout works without one)
+      user: null, // { _id, name, email, role } once signed in
+      accountMode: null, // 'signin' | 'register' while the account dialog is open
+      afterSignIn: null, // where to go once signed in, e.g. 'bookings'
+      bookings: [],
+      bookingsLoading: false,
+      bookingsError: '',
     };
   },
 
@@ -171,6 +181,15 @@ const app = Vue.createApp({
 
     cartTotal() {
       return this.cartItems.reduce((sum, item) => sum + item.lineTotal, 0);
+    },
+
+    firstName() {
+      return this.user ? this.user.name.split(/\s+/)[0] : '';
+    },
+
+    // Checkout's name must be letters only, so prefill it only when the first name fits.
+    checkoutName() {
+      return /^[A-Za-z]+$/.test(this.firstName) ? this.firstName : '';
     },
 
     detailsLesson() {
@@ -376,12 +395,117 @@ const app = Vue.createApp({
       this.announce(`Removed one space from ${lesson.title}.`);
     },
 
+    // ---------- Accounts ----------
+
+    // The login token is kept in localStorage so a parent stays signed in for a week.
+    saveToken(token) {
+      setAuthToken(token);
+      try {
+        if (token) localStorage.setItem('questlings-token', token);
+        else localStorage.removeItem('questlings-token');
+      } catch {
+        // Private mode: they stay signed in until the tab closes.
+      }
+    },
+
+    // On page load: if a token was saved, ask the server who it belongs to.
+    restoreSession() {
+      let token = null;
+      try {
+        token = localStorage.getItem('questlings-token');
+      } catch {
+        return;
+      }
+      if (!token) return;
+      setAuthToken(token);
+      apiRequest('/auth/me')
+        .then((user) => (this.user = user))
+        .catch((error) => {
+          if (error.status === 401) this.saveToken(null); // expired or no longer valid
+        });
+    },
+
+    openAccount(mode = 'signin', then = null) {
+      this.afterSignIn = then;
+      this.accountMode = mode;
+      pauseSmoothScroll(true);
+    },
+
+    closeAccount() {
+      this.accountMode = null;
+      pauseSmoothScroll(false);
+    },
+
+    signedIn({ token, user }) {
+      this.saveToken(token);
+      this.user = user;
+      this.announce(`Signed in as ${user.name}.`);
+
+      // Just booked as a guest, then made an account from the confirmation page: add that
+      // booking to the account straight away (the reference and phone are already known).
+      const order = this.confirmedOrder;
+      if (this.afterSignIn === 'bookings' && order && !order.userId) {
+        this.showPage('bookings');
+        this.bookingsLoading = true;
+        this.claimBooking({ reference: order._id.slice(-6), phone: order.phone })
+          .then(() => (order.userId = user._id))
+          .catch(() => this.loadBookings()); // e.g. already claimed: just show what's there
+      } else if (this.afterSignIn === 'bookings') {
+        this.showBookings();
+      }
+      this.afterSignIn = null;
+    },
+
+    signOut() {
+      this.saveToken(null);
+      this.user = null;
+      this.bookings = [];
+      this.announce('Signed out.');
+      if (this.page === 'bookings') this.showPage('lessons');
+    },
+
+    // The header's account button, "show my bookings" by voice, and the confirmation page.
+    showBookings() {
+      if (!this.user) {
+        this.openAccount('signin', 'bookings');
+        return;
+      }
+      this.showPage('bookings');
+      this.loadBookings();
+    },
+
+    loadBookings() {
+      this.bookingsLoading = true;
+      this.bookingsError = '';
+      return apiRequest('/account/orders')
+        .then((orders) => (this.bookings = orders))
+        .catch((error) => {
+          if (error.status === 401) {
+            this.signOut();
+            this.openAccount('signin', 'bookings');
+          } else {
+            this.bookingsError = 'Check your connection and try again.';
+          }
+        })
+        .finally(() => (this.bookingsLoading = false));
+    },
+
+    // A booking made as a guest, added to this account by its reference and phone number.
+    claimBooking({ reference, phone }) {
+      return apiRequest('/account/orders/claim', 'POST', { reference, phone }).then((order) => {
+        this.loadBookings();
+        return order;
+      });
+    },
+
     // ---------- Assistant ----------
 
     // Carry out what the assistant understood (adding and opening classes come as their own events).
     runAssistantAction(action) {
       if (action.type === 'navigate') {
         if (action.target === 'cart') this.showPage('cart');
+        else if (action.target === 'bookings') this.showBookings();
+        else if (action.target === 'signin') this.user ? this.showBookings() : this.openAccount('signin');
         else this.goTo(action.target === 'home' ? 'top' : action.target);
       } else if (action.type === 'sort') {
         this.sortBy = action.by;
@@ -391,6 +515,8 @@ const app = Vue.createApp({
         if (this.theme !== action.theme) this.toggleTheme();
       } else if (action.type === 'scroll') {
         scrollByScreen(action.direction === 'up' ? -1 : 1);
+      } else if (action.type === 'sign_out') {
+        if (this.user) this.signOut();
       }
     },
 
@@ -589,6 +715,7 @@ const app = Vue.createApp({
       // Storage unavailable: stay on the default.
     }
     this.applyTheme(saved === 'light' ? 'light' : 'dark');
+    this.restoreSession();
 
     initMotion();
     initCursorGlow();

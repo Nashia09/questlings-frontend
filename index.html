@@ -72,6 +72,16 @@
           <button type="button" class="icon-btn" :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
             <i :class="theme === 'dark' ? 'ph-duotone ph-sun' : 'ph-duotone ph-moon-stars'" aria-hidden="true"></i>
           </button>
+          <!-- Signed out: "Sign in". Signed in: their initial and first name, which opens My bookings. -->
+          <button v-if="user" type="button" class="btn account-button is-signed-in" :aria-current="page === 'bookings' ? 'page' : null" @click="showBookings">
+            <span class="avatar" aria-hidden="true">{{ firstName.charAt(0).toUpperCase() }}</span>
+            <span class="account-label">{{ firstName }}</span>
+            <span class="visually-hidden">: my bookings</span>
+          </button>
+          <button v-else type="button" class="btn account-button" @click="openAccount('signin')">
+            <i class="ph-duotone ph-user-circle" aria-hidden="true"></i>
+            <span class="account-label">Sign in</span>
+          </button>
           <!-- Disabled until something is in the cart, except on the cart page so you can always get back. -->
           <button type="button" class="btn cart-button" :disabled="cartCount === 0 && page !== 'cart'" @click="toggleCart">
             <i :class="page === 'cart' ? 'ph ph-arrow-left' : 'ph-duotone ph-backpack'" aria-hidden="true"></i>
@@ -349,14 +359,45 @@
               <div><dt>Spaces</dt><dd>{{ cartCount }}</dd></div>
               <div class="summary-total"><dt>Total</dt><dd>{{ formatPrice(cartTotal) }}</dd></div>
             </dl>
-            <checkout-form :total="cartTotal" :submitting="submitting" :error="submitError" @submit="submitOrder"></checkout-form>
+            <checkout-form :total="cartTotal" :submitting="submitting" :error="submitError" :default-name="checkoutName" @submit="submitOrder"></checkout-form>
+            <p v-if="user" class="account-note"><i class="ph-fill ph-check-circle" aria-hidden="true"></i> Signed in as {{ user.name }}: this booking will be saved to My bookings.</p>
+            <p v-else class="account-note">
+              Booking as a guest.
+              <button type="button" class="text-btn" @click="openAccount('signin')">Sign in</button>
+              to keep your bookings together, or carry on without an account.
+            </p>
           </aside>
         </div>
       </section>
 
+      <!-- ===== My bookings (signed in) ===== -->
+      <my-bookings
+        v-else-if="page === 'bookings' && user"
+        :user="user"
+        :orders="bookings"
+        :loading="bookingsLoading"
+        :error="bookingsError"
+        :lessons-by-id="lessonsById"
+        :claim="claimBooking"
+        @browse="goTo('classes')"
+        @retry="loadBookings"
+        @sign-out="signOut"
+        @details="openDetails"
+      ></my-bookings>
+
       <!-- ===== Confirmation ===== -->
-      <section v-else class="page container" aria-labelledby="confirmation-heading">
+      <section v-else-if="page === 'confirmation'" class="page container" aria-labelledby="confirmation-heading">
         <order-confirmation v-if="confirmedOrder" :order="confirmedOrder" @back="goTo('classes')"></order-confirmation>
+        <p v-if="confirmedOrder" class="account-note">
+          <template v-if="user">
+            Saved to your account. <button type="button" class="text-btn" @click="showBookings">See My bookings</button>
+          </template>
+          <template v-else>
+            Want to keep this booking?
+            <button type="button" class="text-btn" @click="openAccount('register', 'bookings')">Create an account</button>
+            and add it with reference {{ confirmedOrder._id.slice(-6).toUpperCase() }}.
+          </template>
+        </p>
       </section>
     </main>
 
@@ -372,6 +413,15 @@
       @show-teacher="showTeacherLessons"
       @close="closeDetails"
     ></lesson-details>
+
+    <!-- Sign in / create an account -->
+    <account-dialog
+      v-if="accountMode"
+      :key="accountMode"
+      :initial-mode="accountMode"
+      @signed-in="signedIn"
+      @close="closeAccount"
+    ></account-dialog>
 
     <!-- "Ask Questlings": voice or typed requests, Quest Planner, hands-free navigation -->
     <voice-assistant
@@ -420,6 +470,8 @@
   <script src="js/components/checkout-form.js"></script>
   <script src="js/components/order-confirmation.js"></script>
   <script src="js/components/voice-assistant.js"></script>
+  <script src="js/components/account-dialog.js"></script>
+  <script src="js/components/my-bookings.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

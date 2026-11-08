@@ -9,13 +9,14 @@ const CheckoutForm = {
     total: { type: Number, required: true },
     submitting: { type: Boolean, default: false },
     error: { type: String, default: '' },
+    defaultName: { type: String, default: '' }, // the signed-in parent's first name, if it fits the rules
   },
 
   emits: ['submit'],
 
   data() {
     return {
-      name: '',
+      name: this.defaultName,
       phone: '', // kept as text so a leading 0 is not lost
       touched: { name: false, phone: false },
     };
@@ -45,6 +46,13 @@ const CheckoutForm = {
 
     canSubmit() {
       return this.nameValid && this.phoneValid && !this.submitting;
+    },
+  },
+
+  watch: {
+    // Signed in while the cart was open: fill the name in, unless they've typed one.
+    defaultName(name) {
+      if (!this.name) this.name = name;
     },
   },
 
