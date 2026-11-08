@@ -2,8 +2,17 @@
 // - sends and receives JSON
 // - returns a promise of the parsed response body
 // - rejects the promise when the server answers with an error status (fetch alone doesn't)
+// - sends the parent's login token, once they've signed in
+
+let authToken = null; // set by the root app (signIn / signOut in app.js)
+
+function setAuthToken(token) {
+  authToken = token;
+}
+
 function apiRequest(path, method = 'GET', body) {
   const options = { method, headers: {} };
+  if (authToken) options.headers.Authorization = `Bearer ${authToken}`;
 
   if (body !== undefined) {
     options.headers['Content-Type'] = 'application/json';
