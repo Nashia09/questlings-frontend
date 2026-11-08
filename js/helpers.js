@@ -39,3 +39,23 @@ function plural(count, singular, pluralWord = `${singular}s`) {
 function imageUrl(fileName) {
   return `${API_URL}/images/${fileName}`;
 }
+
+// Friendly names for class topics, used on the onboarding interest tiles.
+const INTEREST_LABELS = {
+  Robotics: 'Building & robots',
+  Coding: 'Games & coding',
+  Science: 'Science & experiments',
+  Art: 'Painting & drawing',
+  Pottery: 'Clay & making',
+  Music: 'Music & drums',
+  Dance: 'Dance & movement',
+  Football: 'Football & sport',
+  Chess: 'Chess & strategy',
+  Maths: 'Numbers & puzzles',
+  'Creative Writing': 'Stories & writing',
+  'Public Speaking': 'Speaking & confidence',
+};
+
+function interestLabel(topic) {
+  return INTEREST_LABELS[topic] || topic;
+}
