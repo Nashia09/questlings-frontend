@@ -5,6 +5,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 - **Vue 3 from the CDN** (`vue.global.js` from unpkg), using the Options API. No npm, no build step.
 - `fetch()` with promises for every API call. No Axios.
 - Real photos and video clips of children's classes from Pexels, 3D clay icons from 3dicons (CC0), and one real three.js object in the hero. The look ("Volt": dark first, electric lime accent) is described in [DESIGN.md](DESIGN.md).
+- **Optional accounts**: sign in or create an account to keep bookings together in **My bookings**. Guest checkout works exactly as before.
 - **Ask Questlings**, a voice and text assistant: ask for classes in your own words, plan classes for several children within a budget (Quest Planner), or move around the site by voice. Speech uses the browser's built-in Web Speech API; the answers come from the backend's `POST /assistant`, using the live lessons.
 - Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, AutoAnimate, tsParticles confetti and three.js (through an import map).
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
@@ -49,6 +50,8 @@ js/components/
   world-selector.js         the five skill worlds as tabs with a sliding indicator (v-model)
   guide-row.js              one teacher in "Who teaches them"; emits "view"
   voice-assistant.js        "Ask Questlings": the orb button, conversation, picks and Quest Plan
+  account-dialog.js         sign in / create an account; emits "signed-in" with the token
+  my-bookings.js            the signed-in parent's bookings, and adding a guest booking
   cart-item.js              one cart line; emits "remove"
   checkout-form.js          name + phone validation; emits "submit"
   order-confirmation.js     booked! screen with booking reference
@@ -67,6 +70,7 @@ The **root app owns the state**; components only display what they're given (pro
 - `sortBy` / `sortOrder`: subject, location, price or spaces, ascending or descending
 - `page`: `lessons`, `cart` or `confirmation`
 - `theme`: `dark` or `light`, saved in `localStorage`
+- `user`: the signed-in parent, or `null`; `bookings`: their confirmed orders
 
 ## Assessed features: where to find them
 
@@ -98,6 +102,15 @@ The **root app owns the state**; components only display what they're given (pro
   worked out from the real data (class count, price range, guide count), so they stay true when
   the catalogue changes.
 
+## Accounts and My bookings
+
+- **Sign in** in the header opens a dialog with two modes, Sign in and Create account. Fields are checked as you type and the server's messages are shown beside the right field.
+- The login token is saved in `localStorage` and sent with every request (`setAuthToken` in `js/api.js`), so a parent stays signed in for a week. On page load `GET /auth/me` checks it; an expired token is simply forgotten.
+- Signed in, the header shows the parent's initial and first name, which opens **My bookings** (`GET /account/orders`): each booking's reference, date, payment state, classes with their 3D icons, and total.
+- Booking while signed in prefills the checkout name (when it fits the letters-only rule) and saves the booking to the account.
+- **Booked as a guest first?** On the confirmation page, "Create an account" adds that booking to the new account automatically. Older guest bookings can be added on My bookings with their reference and phone number.
+- By voice: "show my bookings", "sign in", "log out".
+
 ## Ask Questlings (voice assistant)
 
 The Volt orb in the bottom corner (or ⌘K / Ctrl+K) opens the assistant. Tap the orb inside it and
@@ -113,6 +126,7 @@ speak, or type. Things to try:
 | "Take me to my cart", "show the guides", "scroll down" | Moves around the site |
 | "Sort by price, most expensive first", "switch to light mode" | Changes the class list or the theme |
 | "What's in my cart?" | Reads the cart out |
+| "Show my bookings", "sign in", "log out" | Opens My bookings (asking you to sign in first if needed) or signs you out |
 
 - **Listening** uses the browser's `SpeechRecognition` (Chrome, Edge, Safari; Chrome sends the audio to Google to transcribe). In Firefox, or with the microphone blocked, typing works the same way.
 - **Speaking** uses `speechSynthesis` with a British voice when the device has one. Replies are only read aloud when you spoke the question, and the speaker button turns it off.
