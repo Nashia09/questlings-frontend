@@ -19,6 +19,8 @@ const app = Vue.createApp({
     VoiceAssistant,
     AccountDialog,
     MyBookings,
+    OnboardingFlow,
+    ForYou,
   },
 
   data() {
@@ -79,6 +81,8 @@ const app = Vue.createApp({
       bookings: [],
       bookingsLoading: false,
       bookingsError: '',
+      onboardingOpen: false,
+      recommendations: null, // classes picked for each child from the onboarding profile
     };
   },
 
@@ -419,7 +423,10 @@ const app = Vue.createApp({
       if (!token) return;
       setAuthToken(token);
       apiRequest('/auth/me')
-        .then((user) => (this.user = user))
+        .then((user) => {
+          this.user = user;
+          this.loadRecommendations();
+        })
         .catch((error) => {
           if (error.status === 401) this.saveToken(null); // expired or no longer valid
         });
@@ -436,10 +443,13 @@ const app = Vue.createApp({
       pauseSmoothScroll(false);
     },
 
-    signedIn({ token, user }) {
+    signedIn({ token, user, registered }) {
       this.saveToken(token);
       this.user = user;
       this.announce(`Signed in as ${user.name}.`);
+      this.loadRecommendations();
+      // A new account goes straight into onboarding; so does "edit my interests" while signed out.
+      if (registered || this.afterSignIn === 'interests') this.$nextTick(() => this.openOnboarding());
 
       // Just booked as a guest, then made an account from the confirmation page: add that
       // booking to the account straight away (the reference and phone are already known).
@@ -460,8 +470,43 @@ const app = Vue.createApp({
       this.saveToken(null);
       this.user = null;
       this.bookings = [];
+      this.recommendations = null;
       this.announce('Signed out.');
       if (this.page === 'bookings') this.showPage('lessons');
+    },
+
+    // ---------- Onboarding and "Picked for you" ----------
+
+    openOnboarding() {
+      if (!this.user) {
+        this.openAccount('register', 'interests');
+        return;
+      }
+      this.onboardingOpen = true;
+      pauseSmoothScroll(true);
+    },
+
+    closeOnboarding() {
+      if (!this.onboardingOpen) return;
+      this.onboardingOpen = false;
+      pauseSmoothScroll(false);
+      // Finished on the home page: show the new "Picked for you" section.
+      if (this.recommendations && this.page === 'lessons') this.$nextTick(() => scrollToId('for-you'));
+    },
+
+    profileSaved(user) {
+      this.user = user;
+      this.loadRecommendations();
+    },
+
+    loadRecommendations() {
+      if (!this.user?.profile) {
+        this.recommendations = null;
+        return Promise.resolve();
+      }
+      return apiRequest('/account/recommendations')
+        .then((results) => (this.recommendations = results))
+        .catch(() => (this.recommendations = null)); // the section just doesn't show
     },
 
     // The header's account button, "show my bookings" by voice, and the confirmation page.
@@ -505,6 +550,7 @@ const app = Vue.createApp({
       if (action.type === 'navigate') {
         if (action.target === 'cart') this.showPage('cart');
         else if (action.target === 'bookings') this.showBookings();
+        else if (action.target === 'interests') this.openOnboarding();
         else if (action.target === 'signin') this.user ? this.showBookings() : this.openAccount('signin');
         else this.goTo(action.target === 'home' ? 'top' : action.target);
       } else if (action.type === 'sort') {
@@ -578,7 +624,7 @@ const app = Vue.createApp({
         clearTimeout(timer);
         timer = setTimeout(() => ScrollTrigger.refresh(), 150);
       });
-      ['stops', 'classes'].forEach((id) => {
+      ['for-you-slot', 'stops', 'classes'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) this.heightObserver.observe(el);
       });

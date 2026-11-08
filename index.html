@@ -107,6 +107,20 @@
           </div>
         </div>
 
+        <!-- Signed in with a profile: classes picked for each child. The slot is always there so
+             pinned sections below re-measure when it fills in. -->
+        <div id="for-you-slot">
+          <for-you
+            v-if="user && recommendations"
+            :results="recommendations"
+            :lessons-by-id="lessonsById"
+            :spaces-left="spacesLeft"
+            @add-many="addManyToCart"
+            @details="openDetails"
+            @edit="openOnboarding"
+          ></for-you>
+        </div>
+
         <stop-picker
           :lessons="lessons"
           :loading="loading"
@@ -379,6 +393,7 @@
         :error="bookingsError"
         :lessons-by-id="lessonsById"
         :claim="claimBooking"
+        @edit-profile="openOnboarding"
         @browse="goTo('classes')"
         @retry="loadBookings"
         @sign-out="signOut"
@@ -422,6 +437,18 @@
       @signed-in="signedIn"
       @close="closeAccount"
     ></account-dialog>
+
+    <!-- Onboarding: children, interests, stops and price, then picks -->
+    <onboarding-flow
+      v-if="onboardingOpen && user"
+      :user="user"
+      :lessons="lessons"
+      :spaces-left="spacesLeft"
+      @saved="profileSaved"
+      @add-many="addManyToCart"
+      @details="openDetails"
+      @close="closeOnboarding"
+    ></onboarding-flow>
 
     <!-- "Ask Questlings": voice or typed requests, Quest Planner, hands-free navigation -->
     <voice-assistant
@@ -472,6 +499,8 @@
   <script src="js/components/voice-assistant.js"></script>
   <script src="js/components/account-dialog.js"></script>
   <script src="js/components/my-bookings.js"></script>
+  <script src="js/components/onboarding-flow.js"></script>
+  <script src="js/components/for-you.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

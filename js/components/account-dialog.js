@@ -68,7 +68,7 @@ const AccountDialog = {
 
       apiRequest(this.registering ? '/auth/register' : '/auth/login', 'POST', body)
         .then((session) => {
-          this.$emit('signed-in', session);
+          this.$emit('signed-in', { ...session, registered: this.registering });
           this.close();
         })
         .catch((error) => {
