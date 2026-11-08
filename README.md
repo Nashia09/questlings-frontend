@@ -6,6 +6,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 - `fetch()` with promises for every API call. No Axios.
 - Real photos and video clips of children's classes from Pexels, 3D clay icons from 3dicons (CC0), and one real three.js object in the hero. The look ("Volt": dark first, electric lime accent) is described in [DESIGN.md](DESIGN.md).
 - **Optional accounts**: sign in or create an account to keep bookings together in **My bookings**. Guest checkout works exactly as before.
+- **Admin dashboard** for admin accounts: an overview of bookings and revenue, editing and adding classes, and searching and cancelling bookings.
 - **Onboarding**: after signing up, four short steps (children, interests, stops and price) lead to classes picked for each child, which then appear on the home page as **Picked for you**.
 - **Ask Questlings**, a voice and text assistant: ask for classes in your own words, plan classes for several children within a budget (Quest Planner), or move around the site by voice. Speech uses the browser's built-in Web Speech API; the answers come from the backend's `POST /assistant`, using the live lessons.
 - Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, AutoAnimate, tsParticles confetti and three.js (through an import map).
@@ -55,6 +56,8 @@ js/components/
   my-bookings.js            the signed-in parent's bookings, their family's answers, adding a guest booking
   onboarding-flow.js        the four-step onboarding dialog and its picks
   for-you.js                "Picked for you" on the home page
+  admin-dashboard.js        the admin page: Overview, Classes and Bookings tabs
+  lesson-editor.js          add or edit a class (admin)
   cart-item.js              one cart line; emits "remove"
   checkout-form.js          name + phone validation; emits "submit"
   order-confirmation.js     booked! screen with booking reference
@@ -113,6 +116,17 @@ The **root app owns the state**; components only display what they're given (pro
 - Booking while signed in prefills the checkout name (when it fits the letters-only rule) and saves the booking to the account.
 - **Booked as a guest first?** On the confirmation page, "Create an account" adds that booking to the new account automatically. Older guest bookings can be added on My bookings with their reference and phone number.
 - By voice: "show my bookings", "sign in", "log out".
+
+## Admin dashboard
+
+An **Admin** button appears in the header for admin accounts (made with `npm run make-admin` in the
+backend). The page has three tabs:
+
+- **Overview**: bookings, spaces sold, revenue (and how much is paid), families onboarded; how full each class is (full ones in orange); spaces sold at each stop; what children enjoy, from onboarding; recent bookings.
+- **Classes**: every class with its stop, guide, price, spaces left and sold. **Edit** or **Add a class** opens a form; the server's message appears under the field it's about, and the site's class list updates straight away.
+- **Bookings**: filter by status, search by name, phone, reference or class, and cancel a booking (with a confirm step). Cancelling a confirmed booking gives its spaces back.
+
+The page only shows for admins, and the API checks the role again on every request.
 
 ## Onboarding
 
