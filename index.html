@@ -72,6 +72,9 @@
           <button type="button" class="icon-btn" :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
             <i :class="theme === 'dark' ? 'ph-duotone ph-sun' : 'ph-duotone ph-moon-stars'" aria-hidden="true"></i>
           </button>
+          <button v-if="isAdmin" type="button" class="btn admin-button" :aria-current="page === 'admin' ? 'page' : null" @click="showAdmin">
+            <i class="ph-duotone ph-chart-bar" aria-hidden="true"></i><span class="account-label">Admin</span>
+          </button>
           <!-- Signed out: "Sign in". Signed in: their initial and first name, which opens My bookings. -->
           <button v-if="user" type="button" class="btn account-button is-signed-in" :aria-current="page === 'bookings' ? 'page' : null" @click="showBookings">
             <span class="avatar" aria-hidden="true">{{ firstName.charAt(0).toUpperCase() }}</span>
@@ -400,6 +403,15 @@
         @details="openDetails"
       ></my-bookings>
 
+      <!-- ===== Admin dashboard (admins only; the API checks too) ===== -->
+      <admin-dashboard
+        v-else-if="page === 'admin' && isAdmin"
+        :lessons="lessons"
+        :teachers="teachers"
+        @changed="refreshLessons"
+        @browse="goTo('top')"
+      ></admin-dashboard>
+
       <!-- ===== Confirmation ===== -->
       <section v-else-if="page === 'confirmation'" class="page container" aria-labelledby="confirmation-heading">
         <order-confirmation v-if="confirmedOrder" :order="confirmedOrder" @back="goTo('classes')"></order-confirmation>
@@ -501,6 +513,8 @@
   <script src="js/components/my-bookings.js"></script>
   <script src="js/components/onboarding-flow.js"></script>
   <script src="js/components/for-you.js"></script>
+  <script src="js/components/lesson-editor.js"></script>
+  <script src="js/components/admin-dashboard.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@ const app = Vue.createApp({
     MyBookings,
     OnboardingFlow,
     ForYou,
+    AdminDashboard,
   },
 
   data() {
@@ -185,6 +186,10 @@ const app = Vue.createApp({
 
     cartTotal() {
       return this.cartItems.reduce((sum, item) => sum + item.lineTotal, 0);
+    },
+
+    isAdmin() {
+      return this.user?.role === 'admin';
     },
 
     firstName() {
@@ -472,7 +477,21 @@ const app = Vue.createApp({
       this.bookings = [];
       this.recommendations = null;
       this.announce('Signed out.');
-      if (this.page === 'bookings') this.showPage('lessons');
+      if (this.page === 'bookings' || this.page === 'admin') this.showPage('lessons');
+    },
+
+    // ---------- Admin ----------
+
+    showAdmin() {
+      if (this.isAdmin) this.showPage('admin');
+    },
+
+    // After an admin edits classes or cancels a booking: fetch the lessons again quietly,
+    // without the loading state the first load shows.
+    refreshLessons() {
+      return apiRequest('/lessons')
+        .then((lessons) => (this.lessons = lessons))
+        .catch(() => {});
     },
 
     // ---------- Onboarding and "Picked for you" ----------
