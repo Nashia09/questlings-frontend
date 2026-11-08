@@ -71,6 +71,14 @@ with the conversation, recommended classes as compact cards with their 3D icon, 
 with the plan's stops lit, a budget check, and one Volt button to add the whole plan. On phones the
 panel becomes a bottom sheet and the button hides behind it.
 
+## Onboarding
+
+A wide dialog in two parts: a raised step rail on the left (numbered dots that fill Volt with a
+check as each step is done) and the step itself on the right, with a thin Volt progress line along
+the top and one Volt button bottom-right. Interest tiles are raised cards with a 3D icon; a chosen
+tile gets a Volt outline, a faint Volt wash and a Volt check. Stops reuse the route line, and the
+price choice reuses the segmented control. On phones it becomes a full-screen sheet.
+
 ## Motion
 
 Libraries load from CDNs (no build step): GSAP 3.13 with ScrollTrigger, SplitText and Flip;

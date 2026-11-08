@@ -6,6 +6,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 - `fetch()` with promises for every API call. No Axios.
 - Real photos and video clips of children's classes from Pexels, 3D clay icons from 3dicons (CC0), and one real three.js object in the hero. The look ("Volt": dark first, electric lime accent) is described in [DESIGN.md](DESIGN.md).
 - **Optional accounts**: sign in or create an account to keep bookings together in **My bookings**. Guest checkout works exactly as before.
+- **Onboarding**: after signing up, four short steps (children, interests, stops and price) lead to classes picked for each child, which then appear on the home page as **Picked for you**.
 - **Ask Questlings**, a voice and text assistant: ask for classes in your own words, plan classes for several children within a budget (Quest Planner), or move around the site by voice. Speech uses the browser's built-in Web Speech API; the answers come from the backend's `POST /assistant`, using the live lessons.
 - Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, AutoAnimate, tsParticles confetti and three.js (through an import map).
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
@@ -51,7 +52,9 @@ js/components/
   guide-row.js              one teacher in "Who teaches them"; emits "view"
   voice-assistant.js        "Ask Questlings": the orb button, conversation, picks and Quest Plan
   account-dialog.js         sign in / create an account; emits "signed-in" with the token
-  my-bookings.js            the signed-in parent's bookings, and adding a guest booking
+  my-bookings.js            the signed-in parent's bookings, their family's answers, adding a guest booking
+  onboarding-flow.js        the four-step onboarding dialog and its picks
+  for-you.js                "Picked for you" on the home page
   cart-item.js              one cart line; emits "remove"
   checkout-form.js          name + phone validation; emits "submit"
   order-confirmation.js     booked! screen with booking reference
@@ -111,6 +114,17 @@ The **root app owns the state**; components only display what they're given (pro
 - **Booked as a guest first?** On the confirmation page, "Create an account" adds that booking to the new account automatically. Older guest bookings can be added on My bookings with their reference and phone number.
 - By voice: "show my bookings", "sign in", "log out".
 
+## Onboarding
+
+Creating an account opens a four-step dialog (it can be skipped, and edited later from **Picked for you** or My bookings):
+
+1. **Your children**: up to four, first names optional (letters, spaces, hyphens, apostrophes).
+2. **Interests**: one child at a time, tiles built from the real class topics, each with its 3D icon and class count, plus an "anything else they love?" note ("slime", "dinosaurs").
+3. **Where & budget**: the stops they can get to, on the route line, and a price per class (the options are worked out from the real prices).
+4. **Your picks**: saved with `PUT /account/profile`, then `GET /account/recommendations` returns classes for each child with a reason, a note for anything left out, and a Quest Plan for several children. Each pick can be added to the cart or opened.
+
+The dialog shows a step list on desktop and a progress bar on phones (where it fills the screen). Steps slide in the direction you're moving (not with reduced motion), focus moves to each new heading, and Continue stays disabled until the step is complete.
+
 ## Ask Questlings (voice assistant)
 
 The Volt orb in the bottom corner (or ⌘K / Ctrl+K) opens the assistant. Tap the orb inside it and
@@ -127,6 +141,8 @@ speak, or type. Things to try:
 | "Sort by price, most expensive first", "switch to light mode" | Changes the class list or the theme |
 | "What's in my cart?" | Reads the cart out |
 | "Show my bookings", "sign in", "log out" | Opens My bookings (asking you to sign in first if needed) or signs you out |
+| "What do you recommend for my kids?" | Classes from your onboarding answers, with a Quest Plan |
+| "Edit my interests" | Opens onboarding |
 
 - **Listening** uses the browser's `SpeechRecognition` (Chrome, Edge, Safari; Chrome sends the audio to Google to transcribe). In Firefox, or with the microphone blocked, typing works the same way.
 - **Speaking** uses `speechSynthesis` with a British voice when the device has one. Replies are only read aloud when you spoke the question, and the speaker button turns it off.
