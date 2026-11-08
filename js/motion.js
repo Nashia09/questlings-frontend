@@ -394,6 +394,10 @@ function withViewTransition(update) {
   // A skipped transition (another one started, or the tab was hidden) rejects `ready` and
   // `finished`; the update itself still runs, so both are safe to ignore.
   const transition = document.startViewTransition(update);
+  // The animation needs the page to paint. If it can't (a hidden tab or pane), skip the
+  // animation after a moment; skipping still runs the update, so the change is never lost.
+  const timer = setTimeout(() => transition.skipTransition(), 1000);
+  transition.updateCallbackDone.catch(() => {}).finally(() => clearTimeout(timer));
   transition.ready.catch(() => {});
   return transition.finished.catch(() => {});
 }

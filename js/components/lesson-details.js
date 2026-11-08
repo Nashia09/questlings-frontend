@@ -56,8 +56,11 @@ const LessonDetails = {
         });
     },
 
+    // Tell the parent straight away rather than waiting for the dialog's "close" event,
+    // which the browser can delay (the event still covers the Esc key).
     close() {
-      this.$refs.dialog.close(); // fires the dialog's "close" event, which tells the parent
+      if (this.$refs.dialog.open) this.$refs.dialog.close();
+      this.$emit('close');
     },
 
     // A click on the dimmed backdrop lands on the <dialog> itself, not on its content.
