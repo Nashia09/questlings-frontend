@@ -13,7 +13,7 @@ const MyBookings = {
     claim: { type: Function, required: true },
   },
 
-  emits: ['browse', 'retry', 'sign-out', 'details'],
+  emits: ['browse', 'retry', 'sign-out', 'details', 'edit-profile'],
 
   data() {
     return {
@@ -47,6 +47,7 @@ const MyBookings = {
     formatPrice,
     plural,
     icon3d,
+    interestLabel,
 
     reference6(order) {
       return order._id.slice(-6).toUpperCase();
@@ -93,6 +94,37 @@ const MyBookings = {
             <i class="ph ph-sign-out" aria-hidden="true"></i> Sign out
           </button>
         </div>
+      </div>
+
+      <!-- What onboarding found out, editable -->
+      <div v-if="user.profile" class="family card">
+        <div class="family-head">
+          <h2>Your family</h2>
+          <button type="button" class="btn btn-small" @click="$emit('edit-profile')">
+            <i class="ph ph-pencil-simple" aria-hidden="true"></i> Edit
+          </button>
+        </div>
+        <ul class="family-list">
+          <li v-for="(child, i) in user.profile.children" :key="i">
+            <span class="avatar" aria-hidden="true">{{ (child.name || String(i + 1)).charAt(0).toUpperCase() }}</span>
+            <div>
+              <strong>{{ child.name || 'Child ' + (i + 1) }}</strong>
+              <span class="family-tags"><span v-for="topic in child.interests" :key="topic" class="tag">{{ interestLabel(topic) }}</span></span>
+            </div>
+          </li>
+        </ul>
+        <p class="family-prefs">
+          <i class="ph ph-map-pin" aria-hidden="true"></i> {{ user.profile.stops.length ? user.profile.stops.join(', ') : 'Any stop' }}
+          · <i class="ph ph-tag" aria-hidden="true"></i> {{ user.profile.maxPrice ? 'Up to ' + formatPrice(user.profile.maxPrice) + ' a class' : 'Any price' }}
+        </p>
+      </div>
+      <div v-else class="family card glass family-empty">
+        <img :src="icon3d('bulb')" alt="" width="400" height="400">
+        <div>
+          <h2>Get suggestions for your children</h2>
+          <p>Tell us what they enjoy and where you are. It takes about a minute.</p>
+        </div>
+        <button type="button" class="btn btn-volt" @click="$emit('edit-profile')">Personalise</button>
       </div>
 
       <ul v-if="loading" class="booking-list" aria-label="Loading your bookings">
