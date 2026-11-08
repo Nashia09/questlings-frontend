@@ -1804,6 +1804,158 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   .mode-extra { display: none; }
 }
 
+/* ---------- Accounts: header button, sign-in dialog, My bookings ---------- */
+
+.account-button { min-height: 44px; padding: 0 var(--s-4); }
+.account-button.is-signed-in { padding-left: var(--s-1); }
+.account-button[aria-current="page"] { border-color: var(--volt); }
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--volt-glow), var(--volt) 55%, #A8CC00);
+  color: var(--on-volt);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: inset -3px -4px 8px rgba(76, 29, 149, .35);
+}
+
+.account-dialog {
+  margin: auto;
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100svh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--raised);
+  color: var(--text);
+  overflow: auto;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .6);
+}
+
+.account-dialog::backdrop { background: rgba(10, 10, 11, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-dialog[open] { animation: dialog-in .32s var(--ease-out); }
+}
+
+.account-inner { display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-6) var(--s-5); }
+.account-icon { width: 96px; height: 96px; margin: 0 0 var(--s-1) -8px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .45)); }
+.account-inner h2 { font-size: clamp(2rem, 5vw, 2.6rem); }
+.account-lede { color: var(--muted); }
+.account-switch { margin: var(--s-2) 0 var(--s-3); }
+.account-inner form { display: grid; }
+/* The dialog is "raised", so its fields sit one step darker (lighter in the light theme) */
+.account-dialog .input { background: var(--ink); }
+[data-theme="light"] .account-dialog .input { background: var(--surface); }
+
+.password-wrap { position: relative; }
+.password-wrap .input { padding-right: 60px; }
+.reveal-btn { position: absolute; top: 4px; right: 4px; border: 0; background: none; }
+
+.account-submit { width: 100%; margin-top: var(--s-2); }
+
+.account-note { margin-top: var(--s-4); color: var(--muted); font-size: .9375rem; }
+.account-note .text-btn { min-height: 0; }
+.account-note i { color: var(--success); }
+[data-theme="light"] .account-note i { color: #0F7A55; }
+
+/* My bookings */
+.account-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.account-line .mono { color: var(--muted); }
+
+.booking-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+
+.booking-stats > div { padding: var(--s-4) var(--s-5); border-radius: 20px; }
+.booking-stats dd { margin-top: var(--s-1); font-family: var(--font-mono); font-size: clamp(1.5rem, 3vw, 2.2rem); }
+
+.booking-list { display: grid; gap: var(--s-4); margin-bottom: var(--s-7); }
+
+.booking { display: grid; gap: var(--s-4); padding: var(--s-5); }
+
+.booking-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+.booking-ref { color: var(--accent-text); font-size: 1.25rem; }
+.booking-date { color: var(--muted); font-size: .875rem; }
+.booking-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+.tag-ok { border-color: color-mix(in srgb, var(--success) 45%, transparent); color: var(--success); }
+.tag-wait { border-color: color-mix(in srgb, var(--warning) 45%, transparent); color: var(--warning); }
+[data-theme="light"] .tag-ok { color: #0F7A55; }
+[data-theme="light"] .tag-wait { color: #8A5A00; }
+
+.booking-items { display: grid; gap: var(--s-2); }
+
+.booking-items li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
+  border-radius: 16px;
+  background: var(--raised);
+}
+
+.booking-items img { width: 48px; height: 48px; }
+
+.booking-title {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+}
+
+button.booking-title:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: .2em; }
+.booking-meta { color: var(--muted); font-size: .875rem; }
+
+.booking-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.booking-foot strong { color: var(--text); font-size: 1.25rem; }
+
+/* Add a guest booking */
+.claim { display: grid; gap: var(--s-4); padding: var(--s-5); }
+.claim h2 { font-size: 1.5rem; }
+.claim-copy p { margin-top: var(--s-1); color: var(--muted); }
+.claim-fields { display: grid; gap: var(--s-3); }
+.claim .form-error { margin: 0; }
+.claim-ok { display: flex; align-items: center; gap: var(--s-2); color: var(--success); font-weight: 600; }
+[data-theme="light"] .claim-ok { color: #0F7A55; }
+
+@media (min-width: 760px) {
+  .claim-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+}
+
+@media (max-width: 639px) {
+  .account-label { display: none; }
+  .account-button { width: 44px; padding: 0; justify-content: center; }
+  .account-button.is-signed-in { padding: 0; }
+  .account-line .avatar { display: none; } /* the header already shows it */
+  .account-line .mono { overflow-wrap: anywhere; }
+  .account-inner { padding: var(--s-6) var(--s-4) var(--s-4); }
+  .booking { padding: var(--s-4); }
+  .booking-stats { gap: var(--s-2); }
+  .booking-stats > div { padding: var(--s-3); }
+}
+
 /* ---------- Larger screens ---------- */
 
 @media (min-width: 640px) {
