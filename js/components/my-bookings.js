@@ -1,5 +1,6 @@
 // "My bookings": a signed-in parent's confirmed bookings (GET /account/orders), newest first,
-// plus a form to add a booking they made as a guest (POST /account/orders/claim).
+// their weekly streak, Pay now for unpaid bookings (Stripe test mode), and a form to add a
+// booking they made as a guest (POST /account/orders/claim).
 const MyBookings = {
   components: { StatusPanel },
 
@@ -9,8 +10,10 @@ const MyBookings = {
     loading: { type: Boolean, default: false },
     error: { type: String, default: '' },
     lessonsById: { type: Object, default: () => ({}) },
-    // Root app method: claims a guest booking and returns a promise.
+    // Root app methods that return promises: claim a guest booking; open Stripe to pay.
     claim: { type: Function, required: true },
+    pay: { type: Function, required: true },
+    streak: { type: Object, default: null },
   },
 
   emits: ['browse', 'retry', 'sign-out', 'details', 'edit-profile'],
@@ -22,6 +25,8 @@ const MyBookings = {
       claiming: false,
       claimError: '',
       claimed: '',
+      paying: null, // id of the booking whose payment page is opening
+      payErrors: {}, // booking id → message
     };
   },
 
@@ -62,6 +67,19 @@ const MyBookings = {
       return lesson ? lessonIcon(lesson) : icon3d('star');
     },
 
+    startPayment(order) {
+      this.paying = order._id;
+      this.payErrors = { ...this.payErrors, [order._id]: '' };
+      this.pay(order).catch((error) => {
+        this.payErrors = { ...this.payErrors, [order._id]: error.status ? error.message : "We couldn't open the payment page. Please try again." };
+        this.paying = null;
+      });
+    },
+
+    weekLabel(week) {
+      return new Date(week.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    },
+
     submitClaim() {
       if (!this.claimReady) return;
       this.claiming = true;
@@ -95,6 +113,33 @@ const MyBookings = {
           </button>
         </div>
       </div>
+
+      <!-- Weekly streak -->
+      <article v-if="streak" class="streak card" :class="{ 'is-live': streak.current > 0 }" aria-labelledby="streak-title">
+        <div class="streak-main">
+          <span class="streak-flame" aria-hidden="true"><i class="ph-fill ph-fire"></i></span>
+          <div>
+            <h2 id="streak-title"><span class="mono">{{ streak.current }}</span>-week streak</h2>
+            <p>{{ streak.sentence }}</p>
+          </div>
+        </div>
+        <ol class="streak-weeks" aria-label="The last 8 weeks">
+          <li v-for="week in streak.weeks" :key="week.start" :class="{ 'is-booked': week.bookings, 'is-now': week.current }">
+            <span class="streak-dot" aria-hidden="true"><i v-if="week.bookings" class="ph-fill ph-check"></i></span>
+            <span class="streak-week">{{ week.current ? 'This week' : weekLabel(week) }}</span>
+            <span class="visually-hidden">{{ week.bookings ? 'booked' : 'no booking' }}</span>
+          </li>
+        </ol>
+        <div class="streak-foot">
+          <span class="mono">Best: {{ plural(streak.best, 'week') }}</span>
+          <ul class="streak-badges" aria-label="Badges earned">
+            <li v-for="badge in streak.badges" :key="badge.name" class="tag"><img :src="icon3d(badge.icon)" alt="" width="400" height="400"> {{ badge.name }}</li>
+            <li v-if="streak.next" class="tag is-locked">
+              <i class="ph ph-lock-simple" aria-hidden="true"></i> {{ streak.next.name }} · {{ streak.next.weeks }} weeks
+            </li>
+          </ul>
+        </div>
+      </article>
 
       <!-- What onboarding found out, editable -->
       <div v-if="user.profile" class="family card">
@@ -182,8 +227,15 @@ const MyBookings = {
 
             <footer class="booking-foot">
               <span>Booked for {{ order.name }}</span>
-              <strong class="mono">{{ formatPrice(order.total) }}</strong>
+              <span class="booking-pay">
+                <strong class="mono">{{ formatPrice(order.total) }}</strong>
+                <button v-if="order.paymentStatus !== 'paid'" type="button" class="btn btn-small btn-volt" :disabled="paying === order._id" @click="startPayment(order)">
+                  <i :class="paying === order._id ? 'ph ph-circle-notch ph-spin' : 'ph ph-credit-card'" aria-hidden="true"></i>
+                  Pay now<span class="visually-hidden"> for booking {{ reference6(order) }}</span>
+                </button>
+              </span>
             </footer>
+            <p v-if="payErrors[order._id]" class="form-error" role="alert">{{ payErrors[order._id] }}</p>
           </li>
         </ul>
 
