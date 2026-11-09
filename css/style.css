@@ -1324,7 +1324,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .details-inner { display: grid; }
 
-.details-media { position: relative; padding: var(--s-3); }
+.details-media { position: relative; align-self: start; padding: var(--s-3); } /* keeps the badge by the clip when the text column is taller */
 
 .details-media video,
 .details-media img.photo {
@@ -2487,6 +2487,146 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .editor-grid { grid-template-columns: minmax(0, 1fr); }
   .status-filter { flex-wrap: wrap; border-radius: 22px; }
   .status-filter button { flex: 1 1 40%; }
+}
+
+/* ---------- Streaks, payments banner, related classes ---------- */
+
+.streak { display: grid; gap: var(--s-5); margin-bottom: var(--s-6); padding: var(--s-5); }
+.streak-main { display: flex; align-items: center; gap: var(--s-4); }
+.streak h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.streak h2 .mono { color: var(--accent-text); }
+.streak-main p { margin-top: 2px; color: var(--muted); }
+
+.streak-flame {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 2rem;
+}
+
+.streak.is-live .streak-flame {
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--signal) 55%, transparent), transparent 70%), var(--raised);
+  color: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak.is-live .streak-flame i { animation: flicker 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+}
+
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.06, .97) rotate(-2deg); }
+  60% { transform: scale(.97, 1.05) rotate(2deg); }
+}
+
+.streak-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s-2); }
+.streak-weeks li { display: grid; justify-items: center; gap: 6px; }
+
+.streak-dot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 44px;
+  aspect-ratio: 1;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  color: var(--on-volt);
+}
+
+.streak-weeks .is-booked .streak-dot { border: 0; background: var(--volt); box-shadow: var(--glow-volt); }
+.streak-weeks .is-now .streak-dot { outline: 2px solid var(--volt); outline-offset: 3px; }
+.streak-week { color: var(--muted); font-family: var(--font-mono); font-size: .6875rem; text-align: center; }
+.streak-weeks .is-now .streak-week { color: var(--text); }
+
+.streak-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.streak-foot > .mono { color: var(--muted); font-size: .875rem; }
+.streak-badges { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.streak-badges .tag { gap: 6px; padding-left: 6px; }
+.streak-badges img { width: 22px; height: 22px; }
+.streak-badges .is-locked { color: var(--muted); border-style: dashed; padding-left: 10px; }
+
+/* The flame next to the parent's name in the header */
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+}
+
+/* Pay now on a booking */
+.booking-pay { display: inline-flex; align-items: center; gap: var(--s-3); }
+.booking + .form-error, .booking .form-error { margin: 0; }
+
+/* Top banner (after paying, or a payment message) */
+.banner {
+  position: fixed;
+  top: calc(var(--nav-height) + var(--s-3));
+  left: 50%;
+  z-index: 420;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: min(640px, calc(100% - 32px));
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--raised);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+  transform: translateX(-50%);
+}
+
+.banner p { flex: 1; font-size: .9375rem; }
+.banner > i { font-size: 1.25rem; color: var(--accent-text); }
+.banner.is-success { border-color: color-mix(in srgb, var(--success) 50%, transparent); }
+.banner.is-success > i { color: var(--success); }
+.banner .icon-btn { width: 36px; height: 36px; flex: none; font-size: 1rem; }
+
+.banner-enter-active, .banner-leave-active { transition: opacity .25s ease, transform .35s var(--ease-out); }
+.banner-enter-from, .banner-leave-to { opacity: 0; transform: translate(-50%, -12px); }
+
+/* "You might also like" in the details pop-up */
+.related { display: grid; gap: var(--s-2); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.related ul { display: grid; gap: var(--s-2); }
+
+.related-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  transition: border-color .18s ease, transform .18s var(--ease-out);
+}
+
+.related-item:active { transform: scale(.98); }
+.related-item img { width: 44px; height: 44px; }
+.related-item strong { display: block; font-size: .9375rem; }
+.related-item small { color: var(--muted); font-size: .8125rem; }
+
+@media (hover: hover) and (pointer: fine) {
+  .related-item:hover { border-color: var(--volt); }
+}
+
+@media (max-width: 639px) {
+  .streak-weeks { gap: 4px; }
+  .streak-week { font-size: .5625rem; }
+  .streak-flame { width: 52px; height: 52px; font-size: 1.6rem; }
+  .account-button .streak-chip { display: none; } /* no room in the round button */
 }
 
 /* ---------- Larger screens ---------- */
