@@ -6,6 +6,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 - `fetch()` with promises for every API call. No Axios.
 - Real photos and video clips of children's classes from Pexels, 3D clay icons from 3dicons (CC0), and one real three.js object in the hero. The look ("Volt": dark first, electric lime accent) is described in [DESIGN.md](DESIGN.md).
 - **Optional accounts**: sign in or create an account to keep bookings together in **My bookings**. Guest checkout works exactly as before.
+- **Weekly streaks** for signed-in parents, **Pay now** (Stripe test mode) for unpaid bookings, and **"You might also like…"** in each class's details.
 - **Admin dashboard** for admin accounts: an overview of bookings and revenue, editing and adding classes, and searching and cancelling bookings.
 - **Onboarding**: after signing up, four short steps (children, interests, stops and price) lead to classes picked for each child, which then appear on the home page as **Picked for you**.
 - **Ask Questlings**, a voice and text assistant: ask for classes in your own words, plan classes for several children within a budget (Quest Planner), or move around the site by voice. Speech uses the browser's built-in Web Speech API; the answers come from the backend's `POST /assistant`, using the live lessons.
@@ -116,6 +117,12 @@ The **root app owns the state**; components only display what they're given (pro
 - Booking while signed in prefills the checkout name (when it fits the letters-only rule) and saves the booking to the account.
 - **Booked as a guest first?** On the confirmation page, "Create an account" adds that booking to the new account automatically. Older guest bookings can be added on My bookings with their reference and phone number.
 - By voice: "show my bookings", "sign in", "log out".
+
+## Streaks, paying and related classes
+
+- **Streak**: My bookings shows the weeks in a row with a booking (`GET /account/streak`): a flame that glows while the streak is alive, the last 8 weeks as squares (booked weeks in Volt, this week outlined), the best streak, badges at 2, 4, 8 and 12 weeks, and the next one to earn. A small flame and the count sit next to the parent's name, and the confirmation page mentions it.
+- **Pay now** on each unpaid booking (and on the confirmation page when signed in) asks the backend for a Stripe Checkout page and goes there. Coming back, `?payment=success&session_id=…` is checked with `GET /payments/verify` (a banner and confetti when paid); `?payment=cancelled` says the booking is still held. Either way the address is cleaned so a reload doesn't repeat it. Until the backend has a Stripe test key, the button shows the server's "not set up yet" message.
+- **You might also like** at the bottom of the details pop-up (`GET /lessons/:id/related`): three related classes with a reason; choosing one shows that class.
 
 ## Admin dashboard
 
