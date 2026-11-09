@@ -84,6 +84,8 @@ const app = Vue.createApp({
       bookingsError: '',
       onboardingOpen: false,
       recommendations: null, // classes picked for each child from the onboarding profile
+      streak: null, // weekly booking streak, for signed-in parents
+      banner: null, // { tone: 'success' | 'info', text }: a message at the top, e.g. after paying
     };
   },
 
@@ -418,19 +420,21 @@ const app = Vue.createApp({
     },
 
     // On page load: if a token was saved, ask the server who it belongs to.
+    // Returns a promise, so the Stripe return can wait until we know who is signed in.
     restoreSession() {
       let token = null;
       try {
         token = localStorage.getItem('questlings-token');
       } catch {
-        return;
+        return Promise.resolve();
       }
-      if (!token) return;
+      if (!token) return Promise.resolve();
       setAuthToken(token);
-      apiRequest('/auth/me')
+      return apiRequest('/auth/me')
         .then((user) => {
           this.user = user;
           this.loadRecommendations();
+          this.loadStreak();
         })
         .catch((error) => {
           if (error.status === 401) this.saveToken(null); // expired or no longer valid
@@ -453,6 +457,7 @@ const app = Vue.createApp({
       this.user = user;
       this.announce(`Signed in as ${user.name}.`);
       this.loadRecommendations();
+      this.loadStreak();
       // A new account goes straight into onboarding; so does "edit my interests" while signed out.
       if (registered || this.afterSignIn === 'interests') this.$nextTick(() => this.openOnboarding());
 
@@ -476,8 +481,79 @@ const app = Vue.createApp({
       this.user = null;
       this.bookings = [];
       this.recommendations = null;
+      this.streak = null;
       this.announce('Signed out.');
       if (this.page === 'bookings' || this.page === 'admin') this.showPage('lessons');
+    },
+
+    // ---------- Streak ----------
+
+    loadStreak() {
+      if (!this.user) {
+        this.streak = null;
+        return Promise.resolve();
+      }
+      return apiRequest('/account/streak')
+        .then((streak) => (this.streak = streak))
+        .catch(() => {}); // the streak just doesn't show
+    },
+
+    // ---------- Paying (Stripe Checkout, test mode) ----------
+
+    // Sends the parent to Stripe's payment page. The backend creates it and only accepts
+    // test keys; the promise rejects with the server's message (e.g. payments not set up yet).
+    payForOrder(order) {
+      const back = new URL(window.location.href);
+      ['payment', 'session_id', 'order'].forEach((key) => back.searchParams.delete(key));
+      back.hash = '';
+      return apiRequest('/payments/checkout', 'POST', { orderId: order._id, returnUrl: back.href }).then(({ url }) => {
+        window.location.assign(url);
+      });
+    },
+
+    // Back from Stripe: ?payment=success&session_id=… or ?payment=cancelled&order=…
+    handlePaymentReturn() {
+      const url = new URL(window.location.href);
+      const outcome = url.searchParams.get('payment');
+      if (!outcome) return;
+      const sessionId = url.searchParams.get('session_id');
+      ['payment', 'session_id', 'order'].forEach((key) => url.searchParams.delete(key));
+      history.replaceState(null, '', url.href); // a reload shouldn't repeat this
+
+      if (outcome === 'cancelled') {
+        this.banner = { tone: 'info', text: 'Payment cancelled. Your booking is still held, and you can pay any time from My bookings.' };
+        if (this.user) this.showBookings();
+        return;
+      }
+      if (!this.user || !sessionId) {
+        this.banner = { tone: 'info', text: 'Sign in to see whether your payment went through.' };
+        return;
+      }
+      apiRequest(`/payments/verify?session_id=${encodeURIComponent(sessionId)}`)
+        .then(({ paid, order }) => {
+          if (paid) {
+            this.banner = { tone: 'success', text: `Payment received for booking #${order._id.slice(-6).toUpperCase()}. Thank you!` };
+            celebrate();
+          } else {
+            this.banner = { tone: 'info', text: "Stripe hasn't confirmed this payment yet. Check My bookings in a moment." };
+          }
+          this.showBookings();
+        })
+        .catch((error) => {
+          this.banner = { tone: 'info', text: error.message || "We couldn't check your payment. Please look in My bookings." };
+        });
+    },
+
+    // From the confirmation page: errors show in the banner.
+    payFromConfirmation() {
+      this.payForOrder(this.confirmedOrder).catch((error) => {
+        this.banner = { tone: 'info', text: error.message || "We couldn't open the payment page. Please try again." };
+      });
+    },
+
+    // "You might also like" in the details pop-up: show that class instead.
+    showRelated(lesson) {
+      if (this.lessonsById[lesson._id]) this.detailsLessonId = lesson._id;
     },
 
     // ---------- Admin ----------
@@ -723,6 +799,7 @@ const app = Vue.createApp({
           this.confirmedOrder = order;
           this.pendingOrder = null;
           this.cart = {};
+          this.loadStreak(); // a booking this week may extend the streak
           this.showPage('confirmation');
           this.announce('Booking submitted.');
         })
@@ -780,7 +857,7 @@ const app = Vue.createApp({
       // Storage unavailable: stay on the default.
     }
     this.applyTheme(saved === 'light' ? 'light' : 'dark');
-    this.restoreSession();
+    this.restoreSession().then(() => this.handlePaymentReturn());
 
     initMotion();
     initCursorGlow();

@@ -79,6 +79,9 @@
           <button v-if="user" type="button" class="btn account-button is-signed-in" :aria-current="page === 'bookings' ? 'page' : null" @click="showBookings">
             <span class="avatar" aria-hidden="true">{{ firstName.charAt(0).toUpperCase() }}</span>
             <span class="account-label">{{ firstName }}</span>
+            <span v-if="streak && streak.current" class="streak-chip" :title="streak.current + '-week streak'">
+              <i class="ph-fill ph-fire" aria-hidden="true"></i>{{ streak.current }}<span class="visually-hidden">-week streak</span>
+            </span>
             <span class="visually-hidden">: my bookings</span>
           </button>
           <button v-else type="button" class="btn account-button" @click="openAccount('signin')">
@@ -94,6 +97,15 @@
         </div>
       </div>
     </header>
+
+    <!-- A message at the top, e.g. after coming back from paying -->
+    <transition name="banner">
+      <div v-if="banner" class="banner" :class="'is-' + banner.tone" role="status">
+        <i :class="banner.tone === 'success' ? 'ph-fill ph-check-circle' : 'ph-fill ph-info'" aria-hidden="true"></i>
+        <p>{{ banner.text }}</p>
+        <button type="button" class="icon-btn" aria-label="Dismiss" @click="banner = null"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </div>
+    </transition>
 
     <main id="main" tabindex="-1">
 
@@ -396,6 +408,8 @@
         :error="bookingsError"
         :lessons-by-id="lessonsById"
         :claim="claimBooking"
+        :pay="payForOrder"
+        :streak="streak"
         @edit-profile="openOnboarding"
         @browse="goTo('classes')"
         @retry="loadBookings"
@@ -417,7 +431,10 @@
         <order-confirmation v-if="confirmedOrder" :order="confirmedOrder" @back="goTo('classes')"></order-confirmation>
         <p v-if="confirmedOrder" class="account-note">
           <template v-if="user">
-            Saved to your account. <button type="button" class="text-btn" @click="showBookings">See My bookings</button>
+            Saved to your account.
+            <template v-if="streak && streak.current"><i class="ph-fill ph-fire" aria-hidden="true"></i> {{ streak.current }}-week streak.</template>
+            <button v-if="confirmedOrder.userId" type="button" class="text-btn" @click="payFromConfirmation">Pay now</button>
+            <button type="button" class="text-btn" @click="showBookings">See My bookings</button>
           </template>
           <template v-else>
             Want to keep this booking?
@@ -438,6 +455,7 @@
       :spaces-left="spacesLeft(detailsLesson)"
       @add="addToCart"
       @show-teacher="showTeacherLessons"
+      @open-related="showRelated"
       @close="closeDetails"
     ></lesson-details>
 
