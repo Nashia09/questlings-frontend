@@ -1,5 +1,6 @@
 // A pop-up with everything about one class: a short clip to watch before booking, the facts,
-// how many spaces have been purchased so far (GET /enrolment/:lessonid) and the teacher.
+// how many spaces have been purchased so far (GET /enrolment/:lessonid), the teacher, and
+// "You might also like" (GET /lessons/:id/related, personal when the parent is signed in).
 // Uses the browser's <dialog> element, which handles focus and the Esc key for us.
 const LessonDetails = {
   props: {
@@ -9,12 +10,13 @@ const LessonDetails = {
     spacesLeft: { type: Number, required: true },
   },
 
-  emits: ['add', 'close', 'show-teacher'],
+  emits: ['add', 'close', 'show-teacher', 'open-related'],
 
   data() {
     return {
       enrolment: null, // { purchased, orders } once loaded
       enrolmentFailed: false,
+      related: [], // [{ lesson, reason }]
     };
   },
 
@@ -45,6 +47,13 @@ const LessonDetails = {
     lessonIcon,
     teacherFullName,
     worldName,
+
+    // Nothing to show if it fails, so the section just stays hidden.
+    loadRelated() {
+      apiRequest(`/lessons/${this.lesson._id}/related`)
+        .then((related) => (this.related = related))
+        .catch(() => {});
+    },
 
     loadEnrolment() {
       apiRequest(`/enrolment/${this.lesson._id}`)
@@ -77,6 +86,7 @@ const LessonDetails = {
   mounted() {
     this.$refs.dialog.showModal();
     this.loadEnrolment();
+    this.loadRelated();
   },
 
   template: /* html */ `
@@ -120,6 +130,22 @@ const LessonDetails = {
           <button type="button" class="btn btn-volt btn-large btn-block" :disabled="!canAdd" @click="$emit('add', lesson)">
             <i v-if="canAdd" class="ph ph-plus" aria-hidden="true"></i> {{ buttonLabel }}
           </button>
+
+          <section v-if="related.length" class="related" aria-labelledby="related-title">
+            <h3 id="related-title" class="label">You might also like</h3>
+            <ul>
+              <li v-for="item in related" :key="item.lesson._id">
+                <button type="button" class="related-item" @click="$emit('open-related', item.lesson)">
+                  <img :src="lessonIcon(item.lesson)" alt="" width="400" height="400">
+                  <span>
+                    <strong>{{ item.lesson.title }}</strong>
+                    <small>{{ item.reason }}</small>
+                  </span>
+                  <span class="mono">{{ formatPrice(item.lesson.price) }}</span>
+                </button>
+              </li>
+            </ul>
+          </section>
         </div>
       </div>
     </dialog>
