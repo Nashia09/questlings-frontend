@@ -18,7 +18,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 
 - Vue.js app (this repository): https://github.com/Nashia09/questlings-frontend
 - Live on GitHub Pages: https://nashia09.github.io/questlings-frontend/
-- Express.js API: https://github.com/Nashia09/questlings-backend (all lessons: RENDER_LESSONS_URL)
+- Express.js API: https://github.com/Nashia09/questlings-backend (all lessons: https://m01146739-questlings.onrender.com/lessons)
 
 ## Run it locally
 
@@ -30,7 +30,7 @@ On `localhost` the app talks to `http://localhost:3000`. Anywhere else it uses `
 To use a different API while running locally, add `?api=` to the address:
 
 - `http://localhost:5500/?api=http://localhost:3001` if port 3000 is busy with another project
-- `http://localhost:5500/?api=https://questlings-backend.onrender.com` to try the live API
+- `http://localhost:5500/?api=https://m01146739-questlings.onrender.com` to try the live API
 
 ## How it's organised
 
