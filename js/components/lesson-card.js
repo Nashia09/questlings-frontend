@@ -1,6 +1,3 @@
-// One class in the grid: a spotlight card that springs into view, lifts on hover and
-// presses down (v-motion). The parent owns the cart, so this card only shows the numbers
-// it is given and emits "add" or "details".
 const LessonCard = {
   props: {
     lesson: { type: Object, required: true },
@@ -28,7 +25,7 @@ const LessonCard = {
 
   methods: { formatPrice, imageUrl, lessonIcon, worldName },
 
-  template: /* html */ `
+  template: `
     <article
       class="lesson-card card spotlight"
       v-spotlight

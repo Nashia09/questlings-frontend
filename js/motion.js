@@ -1,7 +1,3 @@
-// Motion layer, following the Vue App Design Playbook:
-// GSAP owns the page-level scroll story, Motion (motion.dev) owns component-level
-// interactions, and Lenis sits underneath both. Everything turns off for reduced motion.
-
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -9,7 +5,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 
 let lenis = null;
 
-// Wire GSAP and Lenis together once: one animation loop for both, ScrollTrigger kept in sync.
 function initMotion() {
   if (REDUCED_MOTION) return null;
   lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
@@ -31,27 +26,22 @@ function scrollToId(id, immediate = false) {
   }
 }
 
-// "Scroll down" by voice: most of a screen at a time.
 function scrollByScreen(direction) {
   const top = window.scrollY + direction * window.innerHeight * 0.8;
   if (lenis) lenis.scrollTo(Math.max(0, top), { duration: 1 });
   else window.scrollTo({ top, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
 }
 
-// Modals scroll natively: pause Lenis while one is open.
 function pauseSmoothScroll(paused) {
   if (!lenis) return;
   paused ? lenis.stop() : lenis.start();
 }
-
-// ---------- Page-level effects (GSAP), scoped with gsap.context so they clean up ----------
 
 function initLandingEffects(root) {
   return gsap.context(() => {
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      // 1. Parallax layers: data-speed="1" moves faster than "0.5"; negative goes the other way.
       gsap.utils.toArray('[data-speed]').forEach((el) => {
         gsap.to(el, {
           yPercent: -15 * Number(el.dataset.speed),
@@ -60,7 +50,6 @@ function initLandingEffects(root) {
         });
       });
 
-      // 2. Animate on scroll: staggered reveal.
       gsap.set('.reveal', { y: 60, autoAlpha: 0 });
       ScrollTrigger.batch('.reveal', {
         once: true,
@@ -68,7 +57,6 @@ function initLandingEffects(root) {
         onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.9, ease: 'power3.out' }),
       });
 
-      // 5. Headline reveal: words slide up from behind a mask.
       gsap.utils.toArray('[data-split]').forEach((el) => {
         SplitText.create(el, {
           type: 'lines, words',
@@ -86,8 +74,6 @@ function initLandingEffects(root) {
       });
     });
 
-    // 4. Horizontal scroll section, pinned from tablet width up. On phones (or with reduced
-    // motion) the track is a native swipe carousel with scroll snap instead (see .h-section CSS).
     mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const section = document.querySelector('.h-section');
       const track = document.querySelector('.track');
@@ -107,7 +93,6 @@ function initLandingEffects(root) {
       return () => section.classList.remove('is-pinned');
     });
 
-    // 3. Sticky / pinned storytelling: the section holds while its visuals change.
     const story = document.querySelector('.story');
     const frames = story ? gsap.utils.toArray('.story-frame', story) : [];
     const steps = story ? gsap.utils.toArray('.story-step', story) : [];
@@ -116,7 +101,6 @@ function initLandingEffects(root) {
       gsap.to(frames, { autoAlpha: (i) => (i === active ? 1 : 0), duration: 0.5, overwrite: true });
     };
 
-    // Side by side (960px and up): GSAP pins the whole section.
     mm.add('(min-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
       if (story) {
         const timeline = gsap.timeline({
@@ -139,8 +123,6 @@ function initLandingEffects(root) {
       }
     });
 
-    // Stacked (below 960px): the visual sticks under the header (CSS sticky) and each step
-    // switches it as the step scrolls past.
     mm.add('(max-width: 959px) and (prefers-reduced-motion: no-preference)', () => {
       steps.forEach((step, i) => {
         ScrollTrigger.create({
@@ -153,19 +135,15 @@ function initLandingEffects(root) {
       return () => gsap.set(frames, { clearProps: 'opacity,visibility' });
     });
 
-    // Without motion, the story shows its first frame and every step reads as active.
     mm.add('(prefers-reduced-motion: reduce)', () => {
       gsap.utils.toArray('.story-step').forEach((step) => step.classList.add('is-active'));
     });
   }, root);
 }
 
-// ---------- Component-level interactions (Motion) as Vue directives ----------
-
 function registerMotionDirectives(app) {
   const { animate, inView, hover, press } = Motion;
 
-  // v-motion="{ initial, inView, hover, press, transition }": the motion-v props as a directive.
   app.directive('motion', {
     mounted(el, { value = {} }) {
       if (REDUCED_MOTION) return;
@@ -195,7 +173,6 @@ function registerMotionDirectives(app) {
     },
   });
 
-  // 7. Magnetic button: leans toward the cursor.
   app.directive('magnetic', {
     mounted(el) {
       if (REDUCED_MOTION || !FINE_POINTER) return;
@@ -217,7 +194,6 @@ function registerMotionDirectives(app) {
     },
   });
 
-  // Spotlight card (Inspira UI): feed the cursor position to the CSS light.
   app.directive('spotlight', {
     mounted(el) {
       if (!FINE_POINTER) return;
@@ -233,7 +209,6 @@ function registerMotionDirectives(app) {
     },
   });
 
-  // Count-up numbers (Vue Bits style): v-count="12" counts from 0 when scrolled into view.
   app.directive('count', {
     mounted(el, { value }) {
       el.textContent = value;
@@ -256,8 +231,6 @@ function registerMotionDirectives(app) {
     },
   });
 
-  // 9. Shared-element indicator: v-indicator on a tab group moves its one indicator pill
-  // to whichever child is pressed/active, animated with GSAP Flip.
   const placeIndicator = (el, animateIt) => {
     const indicator = el.querySelector(':scope > [data-indicator]');
     const target = el.querySelector(':scope > [aria-pressed="true"], :scope > .is-active');
@@ -272,7 +245,6 @@ function registerMotionDirectives(app) {
       height: `${target.offsetHeight}px`,
     });
     if (animateIt && !REDUCED_MOTION) Flip.from(state, { duration: 0.5, ease: 'power3.out' });
-    // In a row that scrolls sideways (world tabs on phones), bring the active one into view.
     if (el.scrollWidth > el.clientWidth) {
       el.scrollTo({
         left: target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2,
@@ -297,8 +269,6 @@ function registerMotionDirectives(app) {
   });
 }
 
-// ---------- Cursor glow (Vue Bits style) ----------
-
 function initCursorGlow() {
   if (REDUCED_MOTION || !FINE_POINTER) return;
   const glow = document.createElement('div');
@@ -309,8 +279,6 @@ function initCursorGlow() {
   const yTo = gsap.quickTo(glow, 'y', { duration: 0.6, ease: 'power3' });
   window.addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
 }
-
-// ---------- Particles background (Inspira UI style), drawn on a canvas ----------
 
 function particlesBackground(canvas) {
   const ctx = canvas.getContext('2d');
@@ -371,22 +339,14 @@ function particlesBackground(canvas) {
   };
 }
 
-// ---------- Success moment: confetti in Volt and Ultraviolet (tsParticles) ----------
-
 function celebrate() {
   if (REDUCED_MOTION || typeof confetti !== 'function') return;
   confetti({ particleCount: 140, spread: 80, origin: { y: 0.4 }, colors: ['#D2FF00', '#E8FF80', '#8B5CFF', '#F6F6F1'] });
 }
 
-// ---------- View Transitions API: smooth morphs between pages and into details ----------
-
 function withViewTransition(update) {
   if (!document.startViewTransition || REDUCED_MOTION) return Promise.resolve(update());
-  // A skipped transition (another one started, or the tab was hidden) rejects `ready` and
-  // `finished`; the update itself still runs, so both are safe to ignore.
   const transition = document.startViewTransition(update);
-  // The animation needs the page to paint. If it can't (a hidden tab or pane), skip the
-  // animation after a moment; skipping still runs the update, so the change is never lost.
   const timer = setTimeout(() => transition.skipTransition(), 1000);
   transition.updateCallbackDone.catch(() => {}).finally(() => clearTimeout(timer));
   transition.ready.catch(() => {});

@@ -1,5 +1,3 @@
-// "Five worlds": a horizontal scroll section (GSAP pins it and slides the track sideways).
-// Each panel lists that world's real classes; its button filters the class list below.
 const WorldRail = {
   props: {
     lessons: { type: Array, default: () => [] },
@@ -18,7 +16,7 @@ const WorldRail = {
 
   methods: { formatPrice, plural, worldIcon },
 
-  template: /* html */ `
+  template: `
     <section id="worlds" class="h-section" aria-labelledby="worlds-title">
       <div class="container h-head">
         <div class="section-head flush">

@@ -7,21 +7,18 @@
   <meta name="description" content="Small after-school classes, five spaces each: robotics, art, music, football, chess and more in north-west London.">
   <meta name="theme-color" content="#0A0A0B">
   <link rel="icon" href="images/3d/star.webp" type="image/webp">
-  <!-- Apply the saved theme before the first paint, so light mode doesn't flash dark on load -->
   <script>
     try {
       if (localStorage.getItem('questlings-theme') === 'light') document.documentElement.dataset.theme = 'light';
     } catch {}
   </script>
 
-  <!-- Type: Clash Display (Fontshare) for headlines, Geist for UI, Geist Mono for numbers and labels -->
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 
-  <!-- Icons: Phosphor (regular, duotone, fill) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
@@ -29,7 +26,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- three.js for the hero object, loaded on demand; the import map lets its add-ons find it -->
   <script type="importmap">
     {
       "imports": {
@@ -39,9 +35,7 @@
     }
   </script>
 
-  <!-- Vue 3 straight from the CDN: no npm, no build step -->
   <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.js"></script>
-  <!-- Motion stack: GSAP (+ ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, tsParticles confetti -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
@@ -75,7 +69,6 @@
           <button v-if="isAdmin" type="button" class="btn admin-button" :aria-current="page === 'admin' ? 'page' : null" @click="showAdmin">
             <i class="ph-duotone ph-chart-bar" aria-hidden="true"></i><span class="account-label">Admin</span>
           </button>
-          <!-- Signed out: "Sign in". Signed in: their initial and first name, which opens My bookings. -->
           <button v-if="user" type="button" class="btn account-button is-signed-in" :aria-current="page === 'bookings' ? 'page' : null" @click="showBookings">
             <span class="avatar" aria-hidden="true">{{ firstName.charAt(0).toUpperCase() }}</span>
             <span class="account-label">{{ firstName }}</span>
@@ -88,7 +81,6 @@
             <i class="ph-duotone ph-user-circle" aria-hidden="true"></i>
             <span class="account-label">Sign in</span>
           </button>
-          <!-- Disabled until something is in the cart, except on the cart page so you can always get back. -->
           <button type="button" class="btn cart-button" :disabled="cartCount === 0 && page !== 'cart'" @click="toggleCart">
             <i :class="page === 'cart' ? 'ph ph-arrow-left' : 'ph-duotone ph-backpack'" aria-hidden="true"></i>
             <span class="cart-label">{{ page === 'cart' ? 'Back to classes' : 'Cart' }}</span>
@@ -98,7 +90,6 @@
       </div>
     </header>
 
-    <!-- A message at the top, e.g. after coming back from paying -->
     <transition name="banner">
       <div v-if="banner" class="banner" :class="'is-' + banner.tone" role="status">
         <i :class="banner.tone === 'success' ? 'ph-fill ph-check-circle' : 'ph-fill ph-info'" aria-hidden="true"></i>
@@ -109,11 +100,9 @@
 
     <main id="main" tabindex="-1">
 
-      <!-- ===== The main page ===== -->
       <div v-if="page === 'lessons'" ref="landing">
         <hero-section :lessons="lessons" :teachers="teachers" @find="goTo('stops')" @how="goTo('how')"></hero-section>
 
-        <!-- Subjects marquee (pure CSS; pauses on hover) -->
         <div v-if="marqueeItems.length" class="marquee-wrap" aria-hidden="true">
           <div class="marquee">
             <span v-for="(item, i) in [...marqueeItems, ...marqueeItems]" :key="i" class="marquee-item">
@@ -122,8 +111,6 @@
           </div>
         </div>
 
-        <!-- Signed in with a profile: classes picked for each child. The slot is always there so
-             pinned sections below re-measure when it fills in. -->
         <div id="for-you-slot">
           <for-you
             v-if="user && recommendations"
@@ -149,7 +136,6 @@
 
         <world-rail v-if="lessons.length" :lessons="lessons" @pick="pickWorld"></world-rail>
 
-        <!-- All classes: search and teacher are answered by the backend (GET /lessons?search=…&teacherId=…) -->
         <section id="classes" class="section" aria-labelledby="classes-title">
           <div class="container">
             <div class="section-head">
@@ -250,7 +236,6 @@
           </div>
         </section>
 
-        <!-- How booking works: pinned story; the visuals change while the steps stay -->
         <section id="how" class="story section" aria-labelledby="how-title">
           <div class="container story-grid">
             <div>
@@ -291,7 +276,6 @@
           </div>
         </section>
 
-        <!-- Small by design: bento grid -->
         <section id="why" class="section" aria-labelledby="why-title">
           <div class="container">
             <div class="section-head">
@@ -330,7 +314,6 @@
           </div>
         </section>
 
-        <!-- Your guides -->
         <section id="guides" class="section" aria-labelledby="guides-title">
           <div class="container">
             <div class="section-head">
@@ -350,7 +333,6 @@
           </div>
         </section>
 
-        <!-- Close: particles, kinetic headline, one magnetic Volt action -->
         <section id="book" class="section close" aria-labelledby="book-title">
           <canvas ref="particles" class="particles" aria-hidden="true"></canvas>
           <div class="container">
@@ -363,7 +345,6 @@
         </section>
       </div>
 
-      <!-- ===== Cart + checkout ===== -->
       <section v-else-if="page === 'cart'" class="page container" aria-labelledby="cart-heading">
         <div class="page-head">
           <button type="button" class="text-btn" @click="goTo('classes')"><i class="ph ph-arrow-left" aria-hidden="true"></i> Back to the classes</button>
@@ -399,7 +380,6 @@
         </div>
       </section>
 
-      <!-- ===== My bookings (signed in) ===== -->
       <my-bookings
         v-else-if="page === 'bookings' && user"
         :user="user"
@@ -417,7 +397,6 @@
         @details="openDetails"
       ></my-bookings>
 
-      <!-- ===== Admin dashboard (admins only; the API checks too) ===== -->
       <admin-dashboard
         v-else-if="page === 'admin' && isAdmin"
         :lessons="lessons"
@@ -426,7 +405,6 @@
         @browse="goTo('top')"
       ></admin-dashboard>
 
-      <!-- ===== Confirmation ===== -->
       <section v-else-if="page === 'confirmation'" class="page container" aria-labelledby="confirmation-heading">
         <order-confirmation v-if="confirmedOrder" :order="confirmedOrder" @back="goTo('classes')"></order-confirmation>
         <p v-if="confirmedOrder" class="account-note">
@@ -445,7 +423,6 @@
       </section>
     </main>
 
-    <!-- Lesson details pop-up -->
     <lesson-details
       v-if="detailsLesson"
       :key="detailsLesson._id"
@@ -459,7 +436,6 @@
       @close="closeDetails"
     ></lesson-details>
 
-    <!-- Sign in / create an account -->
     <account-dialog
       v-if="accountMode"
       :key="accountMode"
@@ -468,7 +444,6 @@
       @close="closeAccount"
     ></account-dialog>
 
-    <!-- Onboarding: children, interests, stops and price, then picks -->
     <onboarding-flow
       v-if="onboardingOpen && user"
       :user="user"
@@ -480,7 +455,6 @@
       @close="closeOnboarding"
     ></onboarding-flow>
 
-    <!-- "Ask Questlings": voice or typed requests, Quest Planner, hands-free navigation -->
     <voice-assistant
       v-if="!loading && !loadError"
       :lessons="lessons"
@@ -508,7 +482,6 @@
     <p class="visually-hidden" aria-live="polite">{{ announcement }}</p>
   </div>
 
-  <!-- Order matters: settings and helpers first, then motion, then components, then the app that uses them. -->
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/helpers.js"></script>

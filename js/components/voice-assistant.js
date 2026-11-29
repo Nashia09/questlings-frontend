@@ -1,7 +1,3 @@
-// "Ask Questlings": a voice (or typed) assistant. Ask for classes in your own words, plan
-// classes for several children (Quest Planner), or move around the site hands-free.
-// The backend (POST /assistant) works out what was meant and answers from the real lessons;
-// this component listens, shows and reads out the answer, and asks the root app to act on it.
 const VoiceAssistant = {
   props: {
     lessons: { type: Array, default: () => [] },
@@ -10,20 +6,19 @@ const VoiceAssistant = {
     cartTotal: { type: Number, default: 0 },
   },
 
-  // action: { type: 'navigate' | 'sort' | 'theme' | 'scroll', … } for the root app to carry out
   emits: ['action', 'add-many', 'details'],
 
   data() {
     return {
       open: false,
-      state: 'idle', // 'idle' | 'listening' | 'hearing' | 'thinking' | 'speaking'
-      interim: '', // words heard so far, shown while listening
-      draft: '', // the text box
-      turns: [], // [{ id, role: 'user' | 'assistant', text, results?, plan? }]
-      lastLessonIds: [], // the classes on screen, so "add the second one" makes sense
+      state: 'idle',
+      interim: '',
+      draft: '',
+      turns: [],
+      lastLessonIds: [],
       lastPlan: null,
       speakReplies: true,
-      aiMode: null, // true: Claude is on; false: built-in rules; null: not asked yet
+      aiMode: null,
       notice: '',
       canListen: CAN_LISTEN,
       canSpeak: CAN_SPEAK,
@@ -60,8 +55,6 @@ const VoiceAssistant = {
   },
 
   watch: {
-    // Keep the newest message in view: new turns, words heard so far, the "thinking" dots.
-    // ('turns.length', because a plain watcher on an array doesn't fire on push.)
     'turns.length'() { this.scrollLog(); },
     interim() { this.scrollLog(); },
     state() { this.scrollLog(); },
@@ -78,8 +71,6 @@ const VoiceAssistant = {
         if (log) log.scrollTo({ top: log.scrollHeight, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
       });
     },
-
-    // ---------- Opening and closing ----------
 
     toggle() {
       this.open ? this.close() : this.show(this.canListen);
@@ -103,8 +94,6 @@ const VoiceAssistant = {
       this.$nextTick(() => this.$refs.fab?.focus());
     },
 
-    // ---------- Listening ----------
-
     listen() {
       if (!this.canListen) {
         this.notice = "This browser can't listen. Type your question instead (voice works in Chrome, Edge and Safari).";
@@ -112,7 +101,7 @@ const VoiceAssistant = {
         return;
       }
       if (this.state === 'listening' || this.state === 'hearing') {
-        this.listener?.stop(); // second tap: done talking
+        this.listener?.stop();
         return;
       }
       stopSpeaking();
@@ -145,8 +134,6 @@ const VoiceAssistant = {
       this.interim = '';
     },
 
-    // ---------- Asking ----------
-
     submitDraft() {
       const text = this.draft.trim();
       if (!text || this.busy) return;
@@ -177,8 +164,6 @@ const VoiceAssistant = {
           this.reply({ text }, spoken);
         });
     },
-
-    // ---------- Acting on the answer ----------
 
     handle(answer, spoken) {
       let text = answer.reply;
@@ -219,7 +204,6 @@ const VoiceAssistant = {
       }
     },
 
-    // Adds what fits (counting spaces already in the cart) and says what didn't.
     addLessons(lessonIds) {
       const lessons = lessonIds.map((id) => this.lessonsById[id]).filter(Boolean);
       const wanted = new Map();
@@ -253,7 +237,6 @@ const VoiceAssistant = {
       return `You have ${plural(spaces, 'space')}: ${titles.join(', ')}. That's ${formatPrice(this.cartTotal)} in total.`;
     },
 
-    // The live lesson (spaces change as the cart changes), falling back to the one in the answer.
     live(lesson) {
       return this.lessonsById[lesson._id] || lesson;
     },
@@ -267,7 +250,6 @@ const VoiceAssistant = {
     },
 
     onKey(event) {
-      // ⌘K / Ctrl+K opens the assistant from anywhere; Escape closes it.
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         this.open ? this.$refs.input?.focus() : this.show(false);
@@ -287,7 +269,7 @@ const VoiceAssistant = {
     stopSpeaking();
   },
 
-  template: /* html */ `
+  template: `
     <div class="assistant" :class="'is-' + state">
       <button
         ref="fab"

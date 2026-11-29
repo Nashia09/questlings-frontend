@@ -1,15 +1,10 @@
-// The hero's one real 3D moment (three.js; TresJS is a Vue wrapper around the same library).
-// A Volt clay knot with a frosted glass orb, a matte black cube and an Ultraviolet ring,
-// a soft key light, an Ultraviolet rim light and a studio environment map for reflections.
-// Loaded on demand by hero-section.js; the static render is shown until this is ready.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export function createHeroScene(container, { reducedMotion = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // cap the pixel ratio at 2
-  // Neutral tone mapping keeps Volt saturated (AgX washes it towards pale green on screen).
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   container.appendChild(renderer.domElement);
@@ -21,7 +16,6 @@ export function createHeroScene(container, { reducedMotion = false } = {}) {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
   camera.position.set(0, 0, 9.6);
 
-  // Lighting: one soft key light, an Ultraviolet rim light from behind, a little fill.
   const key = new THREE.DirectionalLight(0xffffff, 2.4);
   key.position.set(3, 4, 5);
   const rim = new THREE.DirectionalLight(0x8b5cff, 7);
@@ -33,7 +27,6 @@ export function createHeroScene(container, { reducedMotion = false } = {}) {
   const group = new THREE.Group();
   scene.add(group);
 
-  // Volt clay: soft, slightly velvety, with a little clearcoat for highlights
   const voltClay = new THREE.MeshPhysicalMaterial({
     color: 0xd2ff00,
     roughness: 0.42,
@@ -43,7 +36,6 @@ export function createHeroScene(container, { reducedMotion = false } = {}) {
     clearcoatRoughness: 0.4,
   });
 
-  // Frosted glass that picks up the colours around it
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     transmission: 1,
@@ -75,8 +67,6 @@ export function createHeroScene(container, { reducedMotion = false } = {}) {
   const satellites = [cube, pebble, ring];
   scene.add(...satellites);
 
-  // ---------- Sizing ----------
-
   function resize() {
     const width = container.clientWidth || 1;
     const height = container.clientHeight || 1;
@@ -89,13 +79,9 @@ export function createHeroScene(container, { reducedMotion = false } = {}) {
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
 
-  // ---------- Inputs: mouse tilt and scroll progress ----------
-
   const tilt = { x: 0, y: 0 };
   const tiltNow = { x: 0, y: 0 };
   let progress = 0;
-
-  // ---------- Loop ----------
 
   const clock = new THREE.Clock();
   let frame = null;
@@ -134,7 +120,6 @@ export function createHeroScene(container, { reducedMotion = false } = {}) {
     frame = null;
   }
 
-  // Pause rendering when the scene is off-screen or the tab is hidden.
   const visibilityObserver = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     visible ? start() : stop();

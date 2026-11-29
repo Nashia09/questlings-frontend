@@ -1,7 +1,6 @@
-// One lesson in the Adventure Pack, with its quantity, line total and a remove button.
 const CartItem = {
   props: {
-    item: { type: Object, required: true }, // { lesson, quantity, lineTotal }
+    item: { type: Object, required: true },
     disabled: { type: Boolean, default: false },
   },
 
@@ -9,7 +8,7 @@ const CartItem = {
 
   methods: { formatPrice, imageUrl, plural, worldName },
 
-  template: /* html */ `
+  template: `
     <li class="cart-item card">
       <img class="thumb" :src="imageUrl(item.lesson.image)" alt="" width="240" height="240">
 

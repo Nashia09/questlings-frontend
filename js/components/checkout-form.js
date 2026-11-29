@@ -1,15 +1,12 @@
-// Name + phone form with the brief's validation rules, checked in JavaScript as the user types.
-// It emits "submit" with the cleaned values; the parent does the POST/PUT requests.
-
-const NAME_PATTERN = /^[A-Za-z]+$/; // letters only
-const PHONE_PATTERN = /^[0-9]+$/; // digits only
+const NAME_PATTERN = /^[A-Za-z]+$/;
+const PHONE_PATTERN = /^[0-9]+$/;
 
 const CheckoutForm = {
   props: {
     total: { type: Number, required: true },
     submitting: { type: Boolean, default: false },
     error: { type: String, default: '' },
-    defaultName: { type: String, default: '' }, // the signed-in parent's first name, if it fits the rules
+    defaultName: { type: String, default: '' },
   },
 
   emits: ['submit'],
@@ -17,7 +14,7 @@ const CheckoutForm = {
   data() {
     return {
       name: this.defaultName,
-      phone: '', // kept as text so a leading 0 is not lost
+      phone: '',
       touched: { name: false, phone: false },
     };
   },
@@ -31,7 +28,6 @@ const CheckoutForm = {
       return PHONE_PATTERN.test(this.phone.trim());
     },
 
-    // Wrong characters are flagged straight away; an empty field only after the user leaves it.
     nameError() {
       if (this.nameValid) return '';
       if (this.name.trim()) return 'Use letters only, with no spaces, numbers or symbols.';
@@ -50,7 +46,6 @@ const CheckoutForm = {
   },
 
   watch: {
-    // Signed in while the cart was open: fill the name in, unless they've typed one.
     defaultName(name) {
       if (!this.name) this.name = name;
     },
@@ -66,7 +61,7 @@ const CheckoutForm = {
     },
   },
 
-  template: /* html */ `
+  template: `
     <form @submit.prevent="submit" novalidate>
       <div class="form-field" :class="{ 'is-invalid': nameError }">
         <label class="field-label" for="checkout-name">Name</label>

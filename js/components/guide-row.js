@@ -1,16 +1,14 @@
-// One teacher in "Your guides": a glow-border card with the 3D icon of their main class,
-// their name, the classes they run and a short bio. Clicking a class filters the list.
 const GuideRow = {
   props: {
     teacher: { type: Object, required: true },
-    lessons: { type: Array, default: () => [] }, // this teacher's classes
+    lessons: { type: Array, default: () => [] },
   },
 
   emits: ['view'],
 
   methods: { icon3d, lessonIcon },
 
-  template: /* html */ `
+  template: `
     <li
       class="guide card spotlight glow-border"
       v-spotlight

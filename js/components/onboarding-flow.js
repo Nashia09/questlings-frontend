@@ -1,9 +1,3 @@
-// Onboarding: four short steps after a parent creates an account (and editable later).
-//   1. Who the classes are for (up to four children, names optional)
-//   2. What each child enjoys (tiles built from the real class topics, plus "anything else?")
-//   3. Nearest stops and price per class
-//   4. Classes picked for each child from the live lessons (GET /account/recommendations)
-// Answers are saved with PUT /account/profile when step 3 is done.
 const MAX_CHILDREN = 4;
 const CHILD_NAME_RULE = /^[A-Za-z][A-Za-z' -]{0,29}$/;
 
@@ -43,7 +37,6 @@ const OnboardingFlow = {
   },
 
   computed: {
-    // One tile per class topic that really exists, in world order, with its 3D icon.
     topics() {
       const byTopic = new Map();
       for (const world of WORLDS) {
@@ -56,7 +49,6 @@ const OnboardingFlow = {
       return [...byTopic.values()];
     },
 
-    // Price limits worth offering: every £5 step between the cheapest and dearest class.
     priceOptions() {
       if (!this.lessons.length) return [null];
       const prices = this.lessons.map((lesson) => lesson.price);
@@ -88,7 +80,6 @@ const OnboardingFlow = {
     },
 
     progress() {
-      // Step 2 moves along child by child.
       const within = this.step === 1 ? (this.activeChild + 1) / (this.children.length + 1) : 0;
       return ((this.step + within) / (this.steps.length - 1)) * 100;
     },
@@ -113,12 +104,10 @@ const OnboardingFlow = {
       return child.name.trim() && !CHILD_NAME_RULE.test(child.name.trim()) ? 'Letters, spaces, hyphens and apostrophes only.' : '';
     },
 
-    // ---------- Moving between steps ----------
-
     go(step, direction) {
       this.direction = direction;
       this.step = step;
-      this.error = ''; // the heading is focused once the new step has slid in (@after-enter)
+      this.error = '';
     },
 
     next() {
@@ -151,7 +140,6 @@ const OnboardingFlow = {
       this.go(1, 'back');
     },
 
-    // From the step list: only steps already reached.
     jumpTo(step) {
       if (step >= this.step || this.saving) return;
       if (step === 1) this.activeChild = 0;
@@ -161,8 +149,6 @@ const OnboardingFlow = {
     focusHeading() {
       this.$nextTick(() => this.$refs.heading?.focus({ preventScroll: true }));
     },
-
-    // ---------- Step 1: children ----------
 
     addChild() {
       if (this.children.length >= MAX_CHILDREN) return;
@@ -175,22 +161,16 @@ const OnboardingFlow = {
       this.activeChild = Math.min(this.activeChild, this.children.length - 1);
     },
 
-    // ---------- Step 2: interests ----------
-
     toggleInterest(topic) {
       const list = this.child.interests;
       const at = list.indexOf(topic);
       at === -1 ? list.push(topic) : list.splice(at, 1);
     },
 
-    // ---------- Step 3: stops ----------
-
     toggleStop(stop) {
       const at = this.stops.indexOf(stop);
       at === -1 ? this.stops.push(stop) : this.stops.splice(at, 1);
     },
-
-    // ---------- Save, then show the picks ----------
 
     save() {
       this.saving = true;
@@ -231,8 +211,6 @@ const OnboardingFlow = {
       this.add(lessons, `Added the plan: ${plural(lessons.length, 'space')}.`);
     },
 
-    // ---------- Closing ----------
-
     close() {
       if (this.$refs.dialog.open) this.$refs.dialog.close();
       this.$emit('close');
@@ -244,7 +222,7 @@ const OnboardingFlow = {
     this.focusHeading();
   },
 
-  template: /* html */ `
+  template: `
     <dialog ref="dialog" class="onboarding" data-lenis-prevent aria-labelledby="onboarding-heading" @close="$emit('close')">
       <aside class="onboarding-rail" aria-label="Steps">
         <p class="wordmark">questlings<span>.</span></p>
@@ -273,7 +251,6 @@ const OnboardingFlow = {
 
         <div class="onboarding-body">
           <transition :name="direction === 'forward' ? 'step-forward' : 'step-back'" mode="out-in" @after-enter="focusHeading">
-            <!-- 1. Children -->
             <section v-if="step === 0" key="children" class="onboarding-step">
               <h2 ref="heading" id="onboarding-heading" tabindex="-1">Who are the classes for?</h2>
               <p class="step-lede">Add each child you'd like to find classes for. Names are optional; we only use them to label suggestions.</p>
@@ -299,7 +276,6 @@ const OnboardingFlow = {
               </button>
             </section>
 
-            <!-- 2. Interests, one child at a time -->
             <section v-else-if="step === 1" :key="'interests-' + child.key" class="onboarding-step">
               <h2 ref="heading" id="onboarding-heading" tabindex="-1">What does {{ childName(activeChild) }} enjoy?</h2>
               <p class="step-lede">Pick as many as you like. We'll match them to real classes.</p>
@@ -329,7 +305,6 @@ const OnboardingFlow = {
               </div>
             </section>
 
-            <!-- 3. Where and how much -->
             <section v-else-if="step === 2" key="where" class="onboarding-step">
               <h2 ref="heading" id="onboarding-heading" tabindex="-1">Where and how much?</h2>
               <p class="step-lede">Choose the stops you can get to. We'll suggest classes there first.</p>
@@ -358,7 +333,6 @@ const OnboardingFlow = {
               </div>
             </section>
 
-            <!-- 4. Picks -->
             <section v-else key="picks" class="onboarding-step">
               <h2 ref="heading" id="onboarding-heading" tabindex="-1">Picked for you</h2>
               <p class="step-lede">Real classes with spaces, matched to what you told us.</p>

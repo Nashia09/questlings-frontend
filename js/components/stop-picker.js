@@ -1,10 +1,7 @@
-// "Pick your stop": the four neighbourhoods as stops on one line, with a beam of light
-// travelling along it. Tapping a stop lists the classes that meet there, with live spaces.
 const StopPicker = {
   props: {
     lessons: { type: Array, default: () => [] },
     loading: { type: Boolean, default: false },
-    // Helpers from the root app, so spaces and names are worked out in one place.
     spacesLeft: { type: Function, required: true },
     quantityInCart: { type: Function, required: true },
     teacherName: { type: Function, required: true },
@@ -18,7 +15,6 @@ const StopPicker = {
 
   computed: {
     stops() {
-      // Any location not on the line (e.g. added later) goes on the end.
       const extra = [...new Set(this.lessons.map((lesson) => lesson.location))].filter((name) => !STOPS.includes(name));
       return [...STOPS, ...extra].map((name) => ({
         name,
@@ -26,7 +22,6 @@ const StopPicker = {
       }));
     },
 
-    // Until someone picks, show the stop with the most classes.
     current() {
       const picked = this.stops.find((stop) => stop.name === this.chosen);
       if (picked) return picked;
@@ -52,7 +47,7 @@ const StopPicker = {
     },
   },
 
-  template: /* html */ `
+  template: `
     <section id="stops" class="section" aria-labelledby="stops-title">
       <div class="container">
         <div class="section-head">

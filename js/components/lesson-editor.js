@@ -1,10 +1,8 @@
-// Admin: add a class, or edit one (POST /admin/lessons, PUT /admin/lessons/:id).
-// The server checks every field; its messages appear beside the field they're about.
 const LessonEditor = {
   props: {
-    lesson: { type: Object, default: null }, // null: a new class
+    lesson: { type: Object, default: null },
     teachers: { type: Array, default: () => [] },
-    images: { type: Array, default: () => [] }, // image files already used by classes
+    images: { type: Array, default: () => [] },
   },
 
   emits: ['saved', 'close'],
@@ -46,7 +44,6 @@ const LessonEditor = {
       this.error = '';
       this.fieldErrors = {};
       const body = { ...this.form, price: Number(this.form.price), space: Number(this.form.space) };
-      // When editing, send only what changed.
       if (!this.isNew) {
         for (const key of Object.keys(body)) if (body[key] === this.lesson[key]) delete body[key];
         if (!Object.keys(body).length) {
@@ -64,7 +61,6 @@ const LessonEditor = {
         })
         .catch((error) => {
           this.error = error.status ? error.message : "We couldn't reach Questlings. Please try again.";
-          // "price must be a number…" → show it under the price field
           const field = Object.keys(this.form).find((key) => this.error.startsWith(key));
           if (field) this.fieldErrors = { [field]: this.error };
         })
@@ -83,7 +79,7 @@ const LessonEditor = {
     this.$refs.dialog.showModal();
   },
 
-  template: /* html */ `
+  template: `
     <dialog ref="dialog" class="account-dialog editor-dialog" data-lenis-prevent aria-labelledby="editor-title" @close="$emit('close')">
       <div class="dialog-close">
         <button type="button" class="icon-btn" aria-label="Close" @click="close"><i class="ph ph-x" aria-hidden="true"></i></button>

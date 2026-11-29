@@ -1,5 +1,3 @@
-// "Picked for you": on the home page for a signed-in parent who has done onboarding.
-// Each child's top classes (GET /account/recommendations), and a Quest Plan for several children.
 const ForYou = {
   props: {
     results: { type: Object, required: true },
@@ -27,7 +25,7 @@ const ForYou = {
     },
   },
 
-  template: /* html */ `
+  template: `
     <section id="for-you" class="section for-you" aria-labelledby="for-you-title">
       <div class="container">
         <div class="section-head for-you-head">

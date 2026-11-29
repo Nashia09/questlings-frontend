@@ -1,11 +1,3 @@
-/* ==========================================================================
-   Questlings — "Volt"
-   A near-black canvas, one electric acid-lime accent, oversized type, smooth
-   scroll and tactile 3D. Tokens follow the Vue App Design Playbook exactly.
-   ========================================================================== */
-
-/* ---------- Tokens (dark first) ---------- */
-
 :root {
   color-scheme: dark;
 
@@ -28,7 +20,6 @@
   --glow-volt: 0 0 40px rgba(210, 255, 0, .35);
   --radius: 20px;
 
-  /* Volt as text: lime on dark, Volt Deep on light (Volt on white is 1.07:1) */
   --accent-text: var(--volt);
   --on-volt: #0A0A0B;
   --glass-bg: rgba(20, 20, 22, .55);
@@ -37,7 +28,6 @@
   --card-bottom: #141416;
   --shadow-deep: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
 
-  /* Type: bold grotesk display, Geist for UI, Geist Mono for numbers and labels */
   --font-display: 'Clash Display', 'Geist', system-ui, sans-serif;
   --font-ui: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -47,14 +37,12 @@
   --text-h3: clamp(1.25rem, 1.6vw, 1.5rem);
   --text-lede: clamp(1.1rem, 1.4vw, 1.3rem);
 
-  /* Space */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
   --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 144px;
   --gutter: clamp(16px, 4vw, 56px);
   --container: 1320px;
   --nav-height: 72px;
 
-  /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -75,8 +63,6 @@
   --card-bottom: #F2F2EC;
   --shadow-deep: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(10, 10, 11, .06), 0 12px 32px rgba(10, 10, 11, .08);
 }
-
-/* ---------- Base ---------- */
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -102,7 +88,6 @@ body {
   transition: background-color .3s ease, color .3s ease;
 }
 
-/* Film grain over the whole page */
 body::after {
   content: "";
   position: fixed;
@@ -200,7 +185,6 @@ a { color: inherit; text-underline-offset: .2em; }
   font-size: var(--text-lede);
 }
 
-/* Reading progress bar: scroll-driven CSS, zero JavaScript */
 .progress {
   position: fixed;
   top: 0; left: 0;
@@ -219,7 +203,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-/* Scroll-driven reveal for small things (a bonus where supported) */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal-css {
@@ -231,8 +214,6 @@ a { color: inherit; text-underline-offset: .2em; }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(60px); } }
-
-/* ---------- Surfaces: card, glass ---------- */
 
 .card {
   position: relative;
@@ -249,7 +230,6 @@ a { color: inherit; text-underline-offset: .2em; }
   border: 1px solid var(--glass-line);
 }
 
-/* Spotlight card (Inspira UI): a soft light follows the cursor; --mx/--my set from JS */
 .spotlight::before {
   content: "";
   position: absolute;
@@ -264,7 +244,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .spotlight:hover::before { opacity: 1; }
 
-/* Glow border card: a Volt → Ultraviolet rim that lights up on hover */
 .glow-border::after {
   content: "";
   position: absolute;
@@ -285,8 +264,6 @@ a { color: inherit; text-underline-offset: .2em; }
 }
 
 @keyframes spin-angle { to { --angle: 360deg; } }
-
-/* ---------- Buttons ---------- */
 
 .btn {
   position: relative;
@@ -316,7 +293,6 @@ a { color: inherit; text-underline-offset: .2em; }
   .btn:hover:not(:disabled) { border-color: var(--volt); color: var(--text); }
 }
 
-/* Volt button that looks pressable. One per view. */
 .btn-volt {
   border: 0;
   background: linear-gradient(180deg, var(--volt-glow), var(--volt) 45%);
@@ -335,7 +311,6 @@ a { color: inherit; text-underline-offset: .2em; }
 .btn-small { min-height: 40px; padding: 0 var(--s-4); font-size: .9375rem; }
 .btn-block { width: 100%; }
 
-/* Volt-outlined action for repeated buttons (cards keep the single filled CTA rule) */
 .btn-outline-volt { border-color: rgba(210, 255, 0, .5); background: transparent; }
 
 @media (hover: hover) and (pointer: fine) {
@@ -376,8 +351,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .ph-spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* ---------- Header ---------- */
 
 .site-header {
   position: fixed;
@@ -434,7 +407,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .main-nav a:hover, .main-nav a.is-active { color: var(--text); }
 
-/* Shared-element indicator: one pill that slides to the active item (GSAP Flip) */
 .nav-indicator {
   position: absolute;
   z-index: 0;
@@ -472,8 +444,6 @@ a { color: inherit; text-underline-offset: .2em; }
 .cart-count.is-bumped { animation: bump .35s var(--ease-out); }
 @keyframes bump { 40% { transform: scale(1.3); } }
 
-/* ---------- Hero ---------- */
-
 .hero {
   position: relative;
   min-height: 100svh;
@@ -484,7 +454,6 @@ a { color: inherit; text-underline-offset: .2em; }
   isolation: isolate;
 }
 
-/* Signature gradient, used once: a Volt → Ultraviolet mesh (Inspira "aurora") */
 .aurora {
   position: absolute;
   inset: -20%;
@@ -595,8 +564,6 @@ a { color: inherit; text-underline-offset: .2em; }
   line-height: 1;
 }
 
-/* ---------- Marquee (pure CSS) ---------- */
-
 .marquee-wrap {
   overflow: hidden;
   padding-block: var(--s-5);
@@ -630,8 +597,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .marquee-item img { width: clamp(48px, 5vw, 72px); height: auto; }
 
-/* ---------- Pick your stop ---------- */
-
 .route {
   position: relative;
   display: grid;
@@ -650,7 +615,6 @@ a { color: inherit; text-underline-offset: .2em; }
   overflow: hidden;
 }
 
-/* Animated beam (Inspira UI): light travels along the line */
 .route-line::after {
   content: "";
   position: absolute;
@@ -762,9 +726,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .tag-signal { border-color: transparent; background: var(--signal); color: var(--on-volt); }
 
-/* ---------- Five worlds: horizontal scroll ---------- */
-
-/* Unpinned (phones, reduced motion): a native swipe carousel with scroll snap. */
 .h-section { padding-block: clamp(80px, 11vw, 160px) var(--s-6); }
 .h-head h2 { font-size: clamp(2.2rem, 4.6vw, 4.5rem); }
 
@@ -782,7 +743,6 @@ a { color: inherit; text-underline-offset: .2em; }
 .track::-webkit-scrollbar { display: none; }
 .track > .world-panel { flex: none; scroll-snap-align: start; }
 
-/* Pinned (GSAP, 768px and up): the section fills one screen and the track slides sideways. */
 .h-section.is-pinned {
   display: flex;
   flex-direction: column;
@@ -821,8 +781,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .world-classes { display: grid; gap: 6px; color: var(--muted); }
 .world-classes li { display: flex; justify-content: space-between; gap: var(--s-3); border-top: 1px solid var(--line); padding-top: 6px; }
-
-/* ---------- All classes ---------- */
 
 .filters {
   display: grid;
@@ -885,7 +843,6 @@ a { color: inherit; text-underline-offset: .2em; }
 
 input[type="search"]::-webkit-search-cancel-button { display: none; }
 
-/* Segmented controls and tabs with a shared-element indicator (GSAP Flip) */
 .segmented {
   position: relative;
   display: flex;
@@ -1076,8 +1033,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 @keyframes pulse { 50% { opacity: .5; } }
 
-/* ---------- Status panels ---------- */
-
 .status-panel {
   display: grid;
   justify-items: start;
@@ -1092,8 +1047,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .status-panel.is-error h2 { color: var(--error); }
 
 .slow-note { margin-bottom: var(--s-4); color: var(--muted); }
-
-/* ---------- How booking works: pinned story ---------- */
 
 .story-grid {
   display: grid;
@@ -1163,8 +1116,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .mini-stops { position: absolute; top: var(--s-5); left: var(--s-5); right: var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
-/* ---------- Bento grid ---------- */
-
 .bento {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1205,8 +1156,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .tile .tile-icons { display: flex; margin-bottom: auto; }
 .tile .tile-icons img { width: 72px; height: auto; margin-right: -14px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
 
-/* ---------- Guides ---------- */
-
 .guide-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1236,8 +1185,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .guide-classes { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
 .guide .bio { margin-top: var(--s-2); color: var(--muted); }
 
-/* ---------- Close ---------- */
-
 .close {
   position: relative;
   overflow: hidden;
@@ -1252,8 +1199,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .close p { max-width: 40ch; margin: var(--s-5) auto 0; color: var(--muted); font-size: var(--text-lede); }
 
 .close .btn-volt { margin-top: var(--s-7); }
-
-/* ---------- Footer ---------- */
 
 .footer { padding-block: var(--s-8) var(--s-7); border-top: 1px solid var(--line); }
 
@@ -1278,8 +1223,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .footer-grid p { max-width: 60ch; }
 
-/* ---------- Cursor (Vue Bits style) ---------- */
-
 .cursor-glow {
   position: fixed;
   top: 0; left: 0;
@@ -1298,8 +1241,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 @media not ((hover: hover) and (pointer: fine)) {
   .cursor-glow { display: none; }
 }
-
-/* ---------- Lesson details dialog ---------- */
 
 .details-dialog {
   margin: auto;
@@ -1324,7 +1265,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .details-inner { display: grid; }
 
-.details-media { position: relative; align-self: start; padding: var(--s-3); } /* keeps the badge by the clip when the text column is taller */
+.details-media { position: relative; align-self: start; padding: var(--s-3); }
 
 .details-media video,
 .details-media img.photo {
@@ -1336,7 +1277,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 }
 
 .details-media .badge-icon { position: absolute; right: var(--s-5); bottom: -20px; width: 110px; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55)); }
-.details-media .media-credit { margin: var(--s-3) var(--s-2) 0; padding-right: 116px; color: var(--muted); font-size: .875rem; } /* room for the badge */
+.details-media .media-credit { margin: var(--s-3) var(--s-2) 0; padding-right: 116px; color: var(--muted); font-size: .875rem; }
 
 .details-body { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-6) var(--s-5) var(--s-5); }
 
@@ -1361,8 +1302,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .dialog-close { position: sticky; top: 0; z-index: 3; display: flex; justify-content: flex-end; height: 0; padding-right: var(--s-3); }
 .dialog-close .icon-btn { margin-top: var(--s-3); background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-
-/* ---------- Cart page ---------- */
 
 .page { padding-block: calc(var(--nav-height) + var(--s-8)) var(--s-10); }
 
@@ -1413,8 +1352,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .form-error { margin-bottom: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: 16px; border: 1px solid var(--error); color: var(--error); }
 .checkout-note { margin-top: var(--s-3); color: var(--muted); font-size: .875rem; text-align: center; }
 
-/* ---------- Confirmation ---------- */
-
 .confirmation { display: grid; justify-items: start; gap: var(--s-4); }
 .confirmation .big-icon { width: 160px; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5)); }
 .confirmation h1 { font-size: clamp(3.4rem, 10vw, 9rem); }
@@ -1428,16 +1365,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .confetti-canvas { position: fixed !important; inset: 0; pointer-events: none; z-index: 600; }
 
-/* ---------- View transitions (page changes, card → details) ---------- */
-
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: var(--ease-out); }
 
-/* ---------- Ask Questlings: the voice assistant ---------- */
-
-/* The orb: a Volt clay sphere with an Ultraviolet sheen. Its motion shows the state:
-   ripples while listening, faster when it hears you, a spinning sheen while thinking,
-   a gentle breath while speaking. */
 .orb {
   position: relative;
   display: grid;
@@ -1497,7 +1427,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   to { transform: scale(1.08); }
 }
 
-/* Floating button */
 .assistant-fab {
   position: fixed;
   right: max(var(--s-4), env(safe-area-inset-right));
@@ -1533,7 +1462,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   font-size: .75rem;
 }
 
-/* The panel */
 .assistant-panel {
   position: fixed;
   right: max(var(--s-4), env(safe-area-inset-right));
@@ -1549,7 +1477,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   transform-origin: bottom right;
 }
 
-/* Nearly solid: the page moving behind must never compete with the answers */
 .assistant-panel.glass { background: color-mix(in srgb, var(--ink) 94%, transparent); }
 
 .assistant-pop-enter-active,
@@ -1603,7 +1530,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   .suggestion:hover { border-color: var(--volt); }
 }
 
-/* Messages */
 .bubble {
   max-width: 88%;
   padding: var(--s-3) var(--s-4);
@@ -1641,7 +1567,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   50% { transform: translateY(-4px); background: var(--accent-text); }
 }
 
-/* Recommended classes */
 .pick-list { display: grid; gap: var(--s-2); }
 
 .pick {
@@ -1674,7 +1599,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .pick-actions { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
 .pick-actions .btn-small { min-height: 36px; }
 
-/* Quest Plan */
 .plan-card { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: 22px; }
 .plan-card > * { position: relative; z-index: 1; }
 .plan-head { display: flex; align-items: baseline; justify-content: space-between; }
@@ -1697,7 +1621,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .plan-rows span { color: var(--muted); font-size: .8125rem; }
 .plan-rows .mono { color: var(--text); font-size: .9375rem; }
 
-/* The four stops on one line, lit where the plan goes */
 .plan-route {
   position: relative;
   display: grid;
@@ -1743,7 +1666,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   font-size: .875rem;
 }
 
-/* Orb + text box */
 .assistant-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1786,7 +1708,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 .send-btn:disabled { background: var(--line); color: var(--muted); }
 
-/* Phones: a bottom sheet, and the button shrinks to just the orb */
 @media (max-width: 639px) {
   .fab-label,
   .fab-key { display: none; }
@@ -1800,11 +1721,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
     height: min(640px, calc(100svh - 88px));
     transform-origin: bottom center;
   }
-  .assistant:has(.assistant-panel) .assistant-fab { visibility: hidden; } /* the sheet covers it */
+  .assistant:has(.assistant-panel) .assistant-fab { visibility: hidden; }
   .mode-extra { display: none; }
 }
-
-/* ---------- Accounts: header button, sign-in dialog, My bookings ---------- */
 
 .account-button { min-height: 44px; padding: 0 var(--s-4); }
 .account-button.is-signed-in { padding-left: var(--s-1); }
@@ -1850,7 +1769,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .account-lede { color: var(--muted); }
 .account-switch { margin: var(--s-2) 0 var(--s-3); }
 .account-inner form { display: grid; }
-/* The dialog is "raised", so its fields sit one step darker (lighter in the light theme) */
 .account-dialog .input { background: var(--ink); }
 [data-theme="light"] .account-dialog .input { background: var(--surface); }
 
@@ -1865,7 +1783,6 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .account-note i { color: var(--success); }
 [data-theme="light"] .account-note i { color: #0F7A55; }
 
-/* My bookings */
 .account-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .account-line .mono { color: var(--muted); }
 
@@ -1931,7 +1848,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 
 .booking-foot strong { color: var(--text); font-size: 1.25rem; }
 
-/* Add a guest booking */
 .claim { display: grid; gap: var(--s-4); padding: var(--s-5); }
 .claim h2 { font-size: 1.5rem; }
 .claim-copy p { margin-top: var(--s-1); color: var(--muted); }
@@ -1948,15 +1864,13 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .account-label { display: none; }
   .account-button { width: 44px; padding: 0; justify-content: center; }
   .account-button.is-signed-in { padding: 0; }
-  .account-line .avatar { display: none; } /* the header already shows it */
+  .account-line .avatar { display: none; }
   .account-line .mono { overflow-wrap: anywhere; }
   .account-inner { padding: var(--s-6) var(--s-4) var(--s-4); }
   .booking { padding: var(--s-4); }
   .booking-stats { gap: var(--s-2); }
   .booking-stats > div { padding: var(--s-3); }
 }
-
-/* ---------- Onboarding ---------- */
 
 .onboarding {
   margin: auto;
@@ -1978,7 +1892,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .onboarding[open] { animation: dialog-in .36s var(--ease-out); }
 }
 
-/* The step list (desktop) */
 .onboarding-rail { display: none; }
 
 .onboarding-main {
@@ -2023,7 +1936,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .onboarding-step h2 { font-size: clamp(2rem, 4vw, 3rem); outline: none; }
 .step-lede { max-width: 52ch; margin-top: var(--s-2); color: var(--muted); }
 
-/* Steps slide in the direction you're going */
 .step-forward-enter-active, .step-forward-leave-active,
 .step-back-enter-active, .step-back-leave-active { transition: opacity .22s ease, transform .3s var(--ease-out); }
 .step-forward-enter-from, .step-back-leave-to { opacity: 0; transform: translateX(28px); }
@@ -2049,7 +1961,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .picked-count { margin-left: auto; color: var(--muted); font-size: .875rem; }
 .picked-count + .btn-volt { margin-left: 0; }
 
-/* Step 1: children */
 .child-list { display: grid; gap: var(--s-3); max-width: 560px; margin-top: var(--s-6); }
 
 .child-row {
@@ -2081,7 +1992,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 
 .add-child:hover { border-color: var(--volt); }
 
-/* Step 2: interests */
 .child-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
 
 .child-tab {
@@ -2157,7 +2067,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .notes-field .field-label span { color: var(--muted); font-weight: 400; }
 .textarea { min-height: 84px; padding: var(--s-3) var(--s-5); border-radius: 20px; resize: vertical; line-height: 1.5; background: var(--raised); }
 
-/* Step 3: stops and price */
 .stop-line {
   position: relative;
   display: grid;
@@ -2201,7 +2110,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .price-choice { max-width: 560px; margin-top: var(--s-3); }
 .summary-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-6); }
 
-/* Step 4 and "Picked for you": pick cards */
 .pick-group { margin-top: var(--s-6); }
 .pick-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); }
 .pick-group-head h3 { margin-right: var(--s-2); font-size: 1.375rem; }
@@ -2234,7 +2142,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .onboard-plan-end { display: flex; align-items: center; gap: var(--s-4); }
 .onboard-plan-end strong { color: var(--accent-text); font-size: 1.5rem; }
 
-/* "Picked for you" on the home page */
 .for-you-head { justify-items: start; }
 .for-you-row { margin-top: var(--s-7); }
 .for-you-child { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
@@ -2242,7 +2149,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .for-you-child h3 { font-size: 1.5rem; }
 .for-you-child p { color: var(--muted); font-size: .9375rem; }
 
-/* My bookings: your family */
 .family { display: grid; gap: var(--s-4); margin-bottom: var(--s-6); padding: var(--s-5); }
 .family-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .family-head h2 { font-size: 1.5rem; }
@@ -2323,7 +2229,7 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .onboarding-top { padding-left: var(--s-4); }
   .onboarding-body { padding: var(--s-2) var(--s-4) var(--s-5); }
   .onboarding-actions { padding: var(--s-3) var(--s-4) max(var(--s-3), env(safe-area-inset-bottom)); }
-  .picked-count { display: none; } /* the ticked tiles already show it, and the buttons need the room */
+  .picked-count { display: none; }
   .picked-count + .btn-volt { margin-left: auto; }
   .interest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .interest-tile img { width: 52px; height: 52px; }
@@ -2333,8 +2239,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .price-choice { flex-wrap: wrap; border-radius: 22px; }
   .price-choice button { flex: 1 1 40%; }
 }
-
-/* ---------- Admin dashboard ---------- */
 
 .admin-button { min-height: 44px; padding: 0 var(--s-4); }
 .admin-button[aria-current="page"] { border-color: var(--volt); }
@@ -2370,7 +2274,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .panel-head h2 { margin-bottom: 0; }
 
-/* Bars */
 .bar { position: relative; display: block; height: 8px; border-radius: 999px; background: var(--raised); overflow: hidden; }
 .bar > span { position: absolute; inset: 0; border-radius: inherit; background: var(--volt); transform-origin: left; transition: transform .6s var(--ease-out); }
 
@@ -2406,7 +2309,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .recent-list li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ref { color: var(--accent-text); }
 
-/* Classes table */
 .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
 .admin-toolbar > .mono { color: var(--muted); }
 
@@ -2431,7 +2333,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .class-cell small { color: var(--muted); }
 .cell-label { display: none; }
 
-/* Bookings */
 .status-filter { flex: 1 1 380px; max-width: 520px; }
 .admin-search { flex: 1 1 260px; max-width: 380px; }
 .admin-orders { display: grid; gap: var(--s-3); }
@@ -2448,7 +2349,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .confirm-cancel { display: flex; align-items: center; gap: var(--s-2); font-size: .9375rem; }
 .btn-danger { border-color: var(--error); background: var(--error); color: #FFFFFF; }
 
-/* Class editor */
 .editor-dialog { width: min(640px, calc(100% - 32px)); }
 .editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s-3); margin-top: var(--s-3); }
 .editor-grid .span-2 { grid-column: 1 / -1; }
@@ -2472,7 +2372,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 
 @media (max-width: 639px) {
   .admin-button { width: 44px; padding: 0; justify-content: center; }
-  /* Signed in as an admin, the header holds four buttons: keep them compact so they all fit */
   .header-actions { gap: 6px; }
   .header-inner { gap: var(--s-2); }
   .site-header .wordmark { font-size: 1.3rem; }
@@ -2488,8 +2387,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .status-filter { flex-wrap: wrap; border-radius: 22px; }
   .status-filter button { flex: 1 1 40%; }
 }
-
-/* ---------- Streaks, payments banner, related classes ---------- */
 
 .streak { display: grid; gap: var(--s-5); margin-bottom: var(--s-6); padding: var(--s-5); }
 .streak-main { display: flex; align-items: center; gap: var(--s-4); }
@@ -2550,7 +2447,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .streak-badges img { width: 22px; height: 22px; }
 .streak-badges .is-locked { color: var(--muted); border-style: dashed; padding-left: 10px; }
 
-/* The flame next to the parent's name in the header */
 .streak-chip {
   display: inline-flex;
   align-items: center;
@@ -2563,11 +2459,9 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   font-size: .8125rem;
 }
 
-/* Pay now on a booking */
 .booking-pay { display: inline-flex; align-items: center; gap: var(--s-3); }
 .booking + .form-error, .booking .form-error { margin: 0; }
 
-/* Top banner (after paying, or a payment message) */
 .banner {
   position: fixed;
   top: calc(var(--nav-height) + var(--s-3));
@@ -2594,7 +2488,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
 .banner-enter-active, .banner-leave-active { transition: opacity .25s ease, transform .35s var(--ease-out); }
 .banner-enter-from, .banner-leave-to { opacity: 0; transform: translate(-50%, -12px); }
 
-/* "You might also like" in the details pop-up */
 .related { display: grid; gap: var(--s-2); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .related ul { display: grid; gap: var(--s-2); }
 
@@ -2626,20 +2519,14 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .streak-weeks { gap: 4px; }
   .streak-week { font-size: .5625rem; }
   .streak-flame { width: 52px; height: 52px; font-size: 1.6rem; }
-  .account-button .streak-chip { display: none; } /* no room in the round button */
+  .account-button .streak-chip { display: none; }
 }
-
-/* ---------- List animations (Vue's <transition-group name="list">) ----------
-   New items fade up into place, removed ones fade out, and the rest glide to their new spots
-   (Vue adds .list-move while they move). The reduced-motion rule makes these instant. */
 
 .list-enter-active { transition: opacity .3s ease, transform .35s var(--ease-out); }
 .list-leave-active { transition: opacity .18s ease, transform .18s ease; }
 .list-enter-from { opacity: 0; transform: translateY(10px) scale(.98); }
 .list-leave-to { opacity: 0; transform: scale(.98); }
 .list-move { transition: transform .4s var(--ease-out); }
-
-/* ---------- Larger screens ---------- */
 
 @media (min-width: 640px) {
   .hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2673,10 +2560,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .guide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* ---------- Phones ---------- */
-
-/* Stacked story: the visual sticks under the header while the steps scroll past it.
-   A flex column (not grid), so the sticky visual is held by the whole story, not its own row. */
 @media (max-width: 959px) {
   .story-grid { display: flex; flex-direction: column; gap: var(--s-4); }
   .story-visual {
@@ -2709,7 +2592,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .class-row-actions .btn { flex: 1; }
   .world-panel { padding: var(--s-5); }
   .segmented button { padding: 0 var(--s-3); }
-  /* One swipeable row of world tabs, edge to edge, instead of a stacked column */
   .world-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2721,8 +2603,6 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .world-tabs::-webkit-scrollbar { display: none; }
   .world-tab { flex: none; }
 }
-
-/* ---------- Reduced motion: fewer and gentler, never hidden ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

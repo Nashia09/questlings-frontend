@@ -1,9 +1,3 @@
-// Photos and video clips. All are stock media from Pexels (https://www.pexels.com/license/),
-// free to use; we credit every photographer in the footer.
-// Lesson photos live on the backend (GET /images/robot.jpg); still frames live in images/stills/;
-// the clips stream from Pexels so the project stays small.
-
-// A clip of a real children's class, shown in the hero.
 const HERO_VIDEO = {
   src: 'https://videos.pexels.com/video-files/8466947/8466947-hd_1280_720_25fps.mp4',
   poster: 'images/stills/hero.jpg',
@@ -11,7 +5,6 @@ const HERO_VIDEO = {
   credit: 'Anastasia Shuraeva',
 };
 
-// One short clip per class, keyed by the lesson's image name (robot.jpg → "robot").
 const PREVIEW_VIDEOS = {
   robot: { src: 'https://videos.pexels.com/video-files/7868251/7868251-hd_1280_720_25fps.mp4', credit: 'Vanessa Loring' },
   game: { src: 'https://videos.pexels.com/video-files/7868417/7868417-hd_1280_720_25fps.mp4', credit: 'Vanessa Loring' },
@@ -36,14 +29,12 @@ function previewVideo(lesson) {
   return video ? { ...video, poster: `images/stills/${mediaKey(lesson)}.jpg` } : null;
 }
 
-// Everyone whose work appears on the page, for the footer.
 const PHOTO_CREDITS = [
   'Vanessa Loring', 'cottonbro studio', 'Дмитрий Зайцев', 'Vlada Karpovich', 'Pavel Danilyuk',
   'DMG Visual Studio', 'nn.TON.nn', 'Anastasia Shuraeva', 'Keira Burton', 'Katerina Holmes',
   'Stephen Tettey Atsu', 'MART PRODUCTION', 'Gustavo Fring', 'Kampus Production', 'RDNE Stock project',
 ];
 
-// 3D icons: CC0 renders from 3dicons.co, toned to Volt for this project (images/3d/*.webp).
 const ICONS = {
   robot: 'rocket', game: 'computer', science: 'lab', paint: 'paint-kit', clay: 'tea-cup', music: 'music',
   dance: 'headphone', football: 'trophy', chess: 'chess', numbers: 'calculator', story: 'pencil', voice: 'mic',

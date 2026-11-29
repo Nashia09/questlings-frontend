@@ -1,11 +1,8 @@
-// Sign in, or create an account. Accounts are optional: guest checkout (name + phone) still
-// works exactly as the brief describes. A signed-in parent's bookings are kept together in
-// "My bookings". Uses <dialog>, like the details pop-up, for focus handling and the Esc key.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const AccountDialog = {
   props: {
-    initialMode: { type: String, default: 'signin' }, // 'signin' | 'register'
+    initialMode: { type: String, default: 'signin' },
   },
 
   emits: ['signed-in', 'close'],
@@ -20,7 +17,7 @@ const AccountDialog = {
       touched: {},
       submitting: false,
       error: '',
-      serverErrors: {}, // per field, from the server's "details"
+      serverErrors: {},
     };
   },
 
@@ -29,7 +26,6 @@ const AccountDialog = {
       return this.mode === 'register';
     },
 
-    // Checked as the parent types; a field only shows its error once they've left it.
     errors() {
       const errors = {};
       if (this.registering && !this.name.trim()) errors.name = 'Enter your name.';
@@ -74,7 +70,6 @@ const AccountDialog = {
         .catch((error) => {
           this.error = error.status ? error.message : "We couldn't reach Questlings. Check your connection and try again.";
           this.serverErrors = error.details || {};
-          // An account already exists: offer sign-in with the same email.
           if (error.status === 409) this.mode = 'signin';
         })
         .finally(() => {
@@ -82,8 +77,6 @@ const AccountDialog = {
         });
     },
 
-    // Tell the parent straight away rather than waiting for the dialog's "close" event,
-    // which the browser can delay (the event still covers the Esc key).
     close() {
       if (this.$refs.dialog.open) this.$refs.dialog.close();
       this.$emit('close');
@@ -98,7 +91,7 @@ const AccountDialog = {
     this.$refs.dialog.showModal();
   },
 
-  template: /* html */ `
+  template: `
     <dialog ref="dialog" class="account-dialog" data-lenis-prevent aria-labelledby="account-title"
             @close="$emit('close')" @click="closeOnBackdrop">
       <div class="dialog-close">

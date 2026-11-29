@@ -1,7 +1,3 @@
-// A pop-up with everything about one class: a short clip to watch before booking, the facts,
-// how many spaces have been purchased so far (GET /enrolment/:lessonid), the teacher, and
-// "You might also like" (GET /lessons/:id/related, personal when the parent is signed in).
-// Uses the browser's <dialog> element, which handles focus and the Esc key for us.
 const LessonDetails = {
   props: {
     lesson: { type: Object, required: true },
@@ -14,9 +10,9 @@ const LessonDetails = {
 
   data() {
     return {
-      enrolment: null, // { purchased, orders } once loaded
+      enrolment: null,
       enrolmentFailed: false,
-      related: [], // [{ lesson, reason }]
+      related: [],
     };
   },
 
@@ -48,7 +44,6 @@ const LessonDetails = {
     teacherFullName,
     worldName,
 
-    // Nothing to show if it fails, so the section just stays hidden.
     loadRelated() {
       apiRequest(`/lessons/${this.lesson._id}/related`)
         .then((related) => (this.related = related))
@@ -65,14 +60,11 @@ const LessonDetails = {
         });
     },
 
-    // Tell the parent straight away rather than waiting for the dialog's "close" event,
-    // which the browser can delay (the event still covers the Esc key).
     close() {
       if (this.$refs.dialog.open) this.$refs.dialog.close();
       this.$emit('close');
     },
 
-    // A click on the dimmed backdrop lands on the <dialog> itself, not on its content.
     closeOnBackdrop(event) {
       if (event.target === this.$refs.dialog) this.close();
     },
@@ -89,7 +81,7 @@ const LessonDetails = {
     this.loadRelated();
   },
 
-  template: /* html */ `
+  template: `
     <dialog ref="dialog" class="details-dialog" data-lenis-prevent
             aria-labelledby="details-title" @close="$emit('close')" @click="closeOnBackdrop">
       <div class="dialog-close">

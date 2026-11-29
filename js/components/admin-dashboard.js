@@ -1,6 +1,3 @@
-// The admin dashboard: Overview (totals, how full each class is, interests, recent bookings),
-// Classes (edit or add) and Bookings (search, filter, cancel). Only shown to admins; the API
-// checks the role again on every request.
 const AdminDashboard = {
   components: { LessonEditor, StatusPanel },
 
@@ -9,7 +6,6 @@ const AdminDashboard = {
     teachers: { type: Array, default: () => [] },
   },
 
-  // changed: classes or spaces changed, so the root app reloads the lessons
   emits: ['changed', 'browse'],
 
   data() {
@@ -22,9 +18,9 @@ const AdminDashboard = {
       ordersError: '',
       status: 'confirmed',
       query: '',
-      confirming: null, // booking id waiting for "Yes, cancel"
+      confirming: null,
       notice: '',
-      editing: undefined, // a lesson, null for a new class, undefined when closed
+      editing: undefined,
       statuses: [
         { value: 'confirmed', label: 'Confirmed' },
         { value: 'pending', label: 'Pending' },
@@ -39,7 +35,6 @@ const AdminDashboard = {
       return this.overview?.totals;
     },
 
-    // Fullest classes first.
     classesByFill() {
       return [...(this.overview?.classes || [])].sort((a, b) => b.spacesSold / b.capacity - a.spacesSold / a.capacity || a.title.localeCompare(b.title));
     },
@@ -78,7 +73,6 @@ const AdminDashboard = {
     status() {
       this.loadOrders();
     },
-    // Search as you type, once typing pauses.
     query() {
       clearTimeout(this.searchTimer);
       this.searchTimer = setTimeout(() => this.loadOrders(), 250);
@@ -107,7 +101,7 @@ const AdminDashboard = {
       this.lastAsked = asked;
       return apiRequest(`/admin/orders?${params}`)
         .then((orders) => {
-          if (asked === this.lastAsked) this.orders = orders; // ignore answers to older searches
+          if (asked === this.lastAsked) this.orders = orders;
         })
         .catch(() => (this.ordersError = "We couldn't load the bookings. Please try again."))
         .finally(() => {
@@ -152,7 +146,7 @@ const AdminDashboard = {
     this.loadOverview();
   },
 
-  template: /* html */ `
+  template: `
     <section class="page container admin" aria-labelledby="admin-heading">
       <div class="page-head">
         <button type="button" class="text-btn" @click="$emit('browse')"><i class="ph ph-arrow-left" aria-hidden="true"></i> Back to the site</button>
@@ -180,7 +174,6 @@ const AdminDashboard = {
         <button type="button" class="btn btn-volt" @click="loadOverview">Try again</button>
       </status-panel>
 
-      <!-- ===== Overview ===== -->
       <div v-else-if="tab === 'overview'" role="tabpanel" aria-label="Overview">
         <div v-if="!overview" class="kpi-grid">
           <div v-for="n in 4" :key="n" class="kpi card"><div class="skeleton line short"></div><div class="skeleton line wide"></div></div>
@@ -270,7 +263,6 @@ const AdminDashboard = {
         </template>
       </div>
 
-      <!-- ===== Classes ===== -->
       <div v-else-if="tab === 'classes'" role="tabpanel" aria-label="Classes">
         <div class="admin-toolbar">
           <p class="mono">{{ plural(lessons.length, 'class', 'classes') }}</p>
@@ -301,7 +293,6 @@ const AdminDashboard = {
         </div>
       </div>
 
-      <!-- ===== Bookings ===== -->
       <div v-else role="tabpanel" aria-label="Bookings">
         <div class="admin-toolbar">
           <div class="segmented status-filter" role="group" aria-label="Booking status" v-indicator="status">

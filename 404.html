@@ -1,7 +1,4 @@
 <!DOCTYPE html>
-<!-- GitHub Pages shows this page for any address on the site that doesn't exist,
-     e.g. /questlings-frontend/classes. Styles are inline because this page can be served
-     at any depth, where relative links to css/ would break. -->
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
@@ -54,7 +51,6 @@
     <a class="btn" id="home" href="/">Back to Questlings →</a>
   </main>
   <script>
-    // On GitHub Pages the site lives under /<repository>/; locally it's the root.
     const base = location.hostname.endsWith('github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/';
     document.getElementById('home').href = base;
     document.getElementById('icon').src = base + 'images/3d/map-pin.webp';

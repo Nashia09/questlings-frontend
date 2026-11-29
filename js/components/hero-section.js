@@ -1,6 +1,3 @@
-// The first screen: kinetic headline (SplitText), one magnetic Volt action, live stats,
-// and the page's one real 3D object, which tilts with the mouse (VueUse useParallax)
-// and turns as you scroll (GSAP ScrollTrigger scrub).
 const HeroSection = {
   props: {
     lessons: { type: Array, default: () => [] },
@@ -9,7 +6,6 @@ const HeroSection = {
 
   emits: ['find', 'how'],
 
-  // VueUse composables run in setup(); the rest of the component uses the Options API.
   setup() {
     const stage = Vue.ref(null);
     const { tilt, roll } = VueUse.useParallax(stage);
@@ -53,7 +49,6 @@ const HeroSection = {
   },
 
   mounted() {
-    // Lazy-load three.js once the page is idle; the static render shows until then.
     if (this.supportsWebGL()) {
       const load = () =>
         import(new URL('js/hero-scene.js', document.baseURI).href)
@@ -69,7 +64,6 @@ const HeroSection = {
       'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 300);
     }
 
-    // Link 3D to scroll: the object turns as the hero scrolls away.
     this.ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: this.$el,
@@ -87,7 +81,7 @@ const HeroSection = {
     if (this.scene) this.scene.dispose();
   },
 
-  template: /* html */ `
+  template: `
     <section class="hero" aria-labelledby="hero-title">
       <div class="aurora" aria-hidden="true"></div>
 

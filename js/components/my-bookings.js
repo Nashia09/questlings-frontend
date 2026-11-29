@@ -1,6 +1,3 @@
-// "My bookings": a signed-in parent's confirmed bookings (GET /account/orders), newest first,
-// their weekly streak, Pay now for unpaid bookings (Stripe test mode), and a form to add a
-// booking they made as a guest (POST /account/orders/claim).
 const MyBookings = {
   components: { StatusPanel },
 
@@ -10,7 +7,6 @@ const MyBookings = {
     loading: { type: Boolean, default: false },
     error: { type: String, default: '' },
     lessonsById: { type: Object, default: () => ({}) },
-    // Root app methods that return promises: claim a guest booking; open Stripe to pay.
     claim: { type: Function, required: true },
     pay: { type: Function, required: true },
     streak: { type: Object, default: null },
@@ -25,8 +21,8 @@ const MyBookings = {
       claiming: false,
       claimError: '',
       claimed: '',
-      paying: null, // id of the booking whose payment page is opening
-      payErrors: {}, // booking id → message
+      paying: null,
+      payErrors: {},
     };
   },
 
@@ -100,7 +96,7 @@ const MyBookings = {
     },
   },
 
-  template: /* html */ `
+  template: `
     <section class="page container" aria-labelledby="bookings-heading">
       <div class="page-head">
         <button type="button" class="text-btn" @click="$emit('browse')"><i class="ph ph-arrow-left" aria-hidden="true"></i> Back to the classes</button>
@@ -114,7 +110,6 @@ const MyBookings = {
         </div>
       </div>
 
-      <!-- Weekly streak -->
       <article v-if="streak" class="streak card" :class="{ 'is-live': streak.current > 0 }" aria-labelledby="streak-title">
         <div class="streak-main">
           <span class="streak-flame" aria-hidden="true"><i class="ph-fill ph-fire"></i></span>
@@ -141,7 +136,6 @@ const MyBookings = {
         </div>
       </article>
 
-      <!-- What onboarding found out, editable -->
       <div v-if="user.profile" class="family card">
         <div class="family-head">
           <h2>Your family</h2>

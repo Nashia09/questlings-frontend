@@ -1,9 +1,7 @@
-// The five skill worlds as tabs with 3D icons. One Volt pill slides to the chosen tab
-// (shared-element indicator via v-indicator / GSAP Flip). Works with v-model.
 const WorldSelector = {
   props: {
     modelValue: { type: String, default: '' },
-    counts: { type: Object, default: () => ({}) }, // { inventor: 3, creator: 2, ... }
+    counts: { type: Object, default: () => ({}) },
   },
 
   emits: ['update:modelValue'],
@@ -20,7 +18,7 @@ const WorldSelector = {
 
   methods: { icon3d, worldIcon },
 
-  template: /* html */ `
+  template: `
     <div class="world-tabs" role="group" aria-label="Skill worlds" v-indicator="modelValue">
       <span class="tab-indicator" data-indicator aria-hidden="true"></span>
       <button type="button" class="world-tab" :aria-pressed="modelValue === ''" @click="$emit('update:modelValue', '')">
