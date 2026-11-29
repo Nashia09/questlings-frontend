@@ -26,7 +26,7 @@ const app = Vue.createApp({
 
   data() {
     return {
-      page: 'lessons', // 'lessons' | 'cart' | 'confirmation'
+      page: 'lessons', // 'lessons' | 'cart' | 'confirmation' | 'bookings' | 'admin'
       theme: 'dark', // 'dark' (default) | 'light'
       STOPS, // the stop names, for the story section
       activeSection: '', // which landing section is on screen, for the nav indicator
