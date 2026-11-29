@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- GitHub Pages shows this page for any address on the site that doesn't exist,
+     e.g. /questlings-frontend/classes. Styles are inline because this page can be served
+     at any depth, where relative links to css/ would break. -->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found · Questlings</title>
+  <meta name="robots" content="noindex">
+  <script>
+    try {
+      if (localStorage.getItem('questlings-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap">
+  <style>
+    :root { --ink: #0A0A0B; --raised: #1E1E22; --line: #2A2A30; --text: #F6F6F1; --muted: #9B9BA3; --volt: #D2FF00; --accent: #D2FF00; }
+    [data-theme="light"] { --ink: #F6F6F1; --raised: #EDEDE6; --line: #DADAD2; --text: #0A0A0B; --muted: #5E5E66; --accent: #5A6E00; }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      padding: 24px;
+      background: radial-gradient(60% 50% at 70% 20%, rgba(139, 92, 255, .18), transparent 70%), var(--ink);
+      color: var(--text);
+      font-family: Geist, system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    main { display: grid; justify-items: start; gap: 16px; max-width: 560px; }
+    .code { color: var(--accent); font-family: 'Geist Mono', ui-monospace, monospace; letter-spacing: .1em; }
+    h1 { font-family: 'Clash Display', Geist, sans-serif; font-size: clamp(2.6rem, 8vw, 4.5rem); line-height: 1; letter-spacing: -.03em; }
+    h1 span { color: var(--accent); }
+    p { color: var(--muted); }
+    .path { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--raised); color: var(--text); font-family: 'Geist Mono', monospace; font-size: .875rem; overflow-wrap: anywhere; }
+    a.btn {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 52px; margin-top: 8px; padding: 0 28px;
+      border-radius: 999px; background: var(--volt); color: #0A0A0B; font-weight: 600; text-decoration: none;
+      box-shadow: 0 0 40px rgba(210, 255, 0, .35);
+    }
+    a.btn:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+    img { width: 112px; height: auto; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .45)); }
+  </style>
+</head>
+<body>
+  <main>
+    <img id="icon" alt="" width="400" height="400">
+    <p class="code">404 · PAGE NOT FOUND</p>
+    <h1>This stop isn't on the line<span>.</span></h1>
+    <p>There's no page at <span class="path" id="path"></span>. Everything lives on the home page: classes, your cart and your bookings.</p>
+    <a class="btn" id="home" href="/">Back to Questlings →</a>
+  </main>
+  <script>
+    // On GitHub Pages the site lives under /<repository>/; locally it's the root.
+    const base = location.hostname.endsWith('github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/';
+    document.getElementById('home').href = base;
+    document.getElementById('icon').src = base + 'images/3d/map-pin.webp';
+    document.getElementById('path').textContent = location.pathname;
+  </script>
+</body>
+</html>
