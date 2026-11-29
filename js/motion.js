@@ -233,15 +233,6 @@ function registerMotionDirectives(app) {
     },
   });
 
-  // AutoAnimate: one directive animates list adds, removes and reorders (it respects reduced motion itself).
-  app.directive('auto-animate', {
-    mounted(el, { value }) {
-      import('https://cdn.jsdelivr.net/npm/@formkit/auto-animate@0.8.2/index.mjs')
-        .then(({ default: autoAnimate }) => autoAnimate(el, value || { duration: 280 }))
-        .catch(() => {});
-    },
-  });
-
   // Count-up numbers (Vue Bits style): v-count="12" counts from 0 when scrolled into view.
   app.directive('count', {
     mounted(el, { value }) {

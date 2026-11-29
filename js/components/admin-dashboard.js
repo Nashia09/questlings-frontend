@@ -318,7 +318,7 @@ const AdminDashboard = {
         <p v-if="ordersError" class="form-error" role="alert">{{ ordersError }}</p>
         <p v-else-if="!ordersLoading && !orders.length" class="muted">No bookings match.</p>
 
-        <ul class="admin-orders" :aria-busy="ordersLoading ? 'true' : 'false'" v-auto-animate>
+        <transition-group tag="ul" name="list" class="admin-orders" :aria-busy="ordersLoading ? 'true' : 'false'">
           <li v-for="order in orders" :key="order._id" class="admin-order card" :class="{ 'is-cancelled': order.status === 'cancelled' }">
             <div class="order-main">
               <p><span class="mono ref">#{{ reference(order) }}</span> <span class="muted">{{ when(order.createdAt) }}</span></p>
@@ -342,7 +342,7 @@ const AdminDashboard = {
               </template>
             </div>
           </li>
-        </ul>
+        </transition-group>
       </div>
 
       <lesson-editor

@@ -278,7 +278,7 @@ const OnboardingFlow = {
               <h2 ref="heading" id="onboarding-heading" tabindex="-1">Who are the classes for?</h2>
               <p class="step-lede">Add each child you'd like to find classes for. Names are optional; we only use them to label suggestions.</p>
 
-              <ul class="child-list" v-auto-animate>
+              <transition-group tag="ul" name="list" class="child-list">
                 <li v-for="(item, i) in children" :key="item.key" class="child-row">
                   <span class="avatar" aria-hidden="true">{{ (item.name.trim() || String(i + 1)).charAt(0).toUpperCase() }}</span>
                   <div class="child-field" :class="{ 'is-invalid': nameError(item) }">
@@ -292,7 +292,7 @@ const OnboardingFlow = {
                     <i class="ph ph-trash" aria-hidden="true"></i>
                   </button>
                 </li>
-              </ul>
+              </transition-group>
 
               <button v-if="children.length < 4" type="button" class="add-child" @click="addChild">
                 <i class="ph ph-plus-circle" aria-hidden="true"></i> Add another child

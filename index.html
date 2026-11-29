@@ -235,7 +235,7 @@
               <p>New classes are on their way. Check back soon.</p>
             </status-panel>
 
-            <ul v-else class="lesson-grid" v-auto-animate>
+            <transition-group tag="ul" name="list" v-else class="lesson-grid">
               <li v-for="lesson in visibleLessons" :key="lesson._id">
                 <lesson-card
                   :lesson="lesson"
@@ -246,7 +246,7 @@
                   @details="openDetails"
                 ></lesson-card>
               </li>
-            </ul>
+            </transition-group>
           </div>
         </section>
 
@@ -377,9 +377,9 @@
         </status-panel>
 
         <div v-else class="cart-layout">
-          <ul class="cart-list" aria-label="Classes in your cart" v-auto-animate>
+          <transition-group tag="ul" name="list" class="cart-list" aria-label="Classes in your cart">
             <cart-item v-for="item in cartItems" :key="item.lesson._id" :item="item" :disabled="submitting" @remove="removeFromCart"></cart-item>
-          </ul>
+          </transition-group>
 
           <aside class="checkout-panel card" aria-labelledby="checkout-heading">
             <h2 id="checkout-heading">Check out</h2>

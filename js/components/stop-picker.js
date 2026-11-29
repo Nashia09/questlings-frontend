@@ -86,7 +86,7 @@ const StopPicker = {
 
         <p v-else-if="current && current.lessons.length === 0" class="status-panel">No classes meet here at the moment.</p>
 
-        <ul v-else-if="current" class="stop-results" aria-live="polite" v-auto-animate>
+        <transition-group tag="ul" name="list" v-else-if="current" class="stop-results" aria-live="polite">
           <li
             v-for="lesson in current.lessons"
             :key="lesson._id"
@@ -111,7 +111,7 @@ const StopPicker = {
               </button>
             </div>
           </li>
-        </ul>
+        </transition-group>
 
         <button v-if="lessons.length" type="button" class="text-btn see-all" @click="$emit('browse')">
           See all {{ lessons.length }} classes <i class="ph ph-arrow-right" aria-hidden="true"></i>

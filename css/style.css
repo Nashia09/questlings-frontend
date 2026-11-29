@@ -2629,6 +2629,16 @@ button.booking-title:hover { color: var(--accent-text); text-decoration: underli
   .account-button .streak-chip { display: none; } /* no room in the round button */
 }
 
+/* ---------- List animations (Vue's <transition-group name="list">) ----------
+   New items fade up into place, removed ones fade out, and the rest glide to their new spots
+   (Vue adds .list-move while they move). The reduced-motion rule makes these instant. */
+
+.list-enter-active { transition: opacity .3s ease, transform .35s var(--ease-out); }
+.list-leave-active { transition: opacity .18s ease, transform .18s ease; }
+.list-enter-from { opacity: 0; transform: translateY(10px) scale(.98); }
+.list-leave-to { opacity: 0; transform: scale(.98); }
+.list-move { transition: transform .4s var(--ease-out); }
+
 /* ---------- Larger screens ---------- */
 
 @media (min-width: 640px) {

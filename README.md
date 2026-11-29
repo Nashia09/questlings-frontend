@@ -10,7 +10,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 - **Admin dashboard** for admin accounts: an overview of bookings and revenue, editing and adding classes, and searching and cancelling bookings.
 - **Onboarding**: after signing up, four short steps (children, interests, stops and price) lead to classes picked for each child, which then appear on the home page as **Picked for you**.
 - **Ask Questlings**, a voice and text assistant: ask for classes in your own words, plan classes for several children within a budget (Quest Planner), or move around the site by voice. Speech uses the browser's built-in Web Speech API; the answers come from the backend's `POST /assistant`, using the live lessons.
-- Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, AutoAnimate, tsParticles confetti and three.js (through an import map).
+- Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, tsParticles confetti and three.js (through an import map).
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
 
 ## Run it locally
@@ -40,7 +40,7 @@ js/api.js                   apiRequest(): fetch + JSON + error handling
 js/helpers.js               WORLDS and STOPS lists, formatPrice, plural, worldName, imageUrl
 js/media.js                 video clips, photo credits, and which 3D icon belongs to each class/world
 js/motion.js                smooth scroll, scroll effects (pins, parallax, split text), the Vue
-                            directives v-motion, v-magnetic, v-spotlight, v-auto-animate, v-count,
+                            directives v-motion, v-magnetic, v-spotlight, v-count,
                             v-indicator, plus cursor glow, particles, confetti and view transitions
 js/hero-scene.js            the three.js hero object (an ES module, loaded when the page is idle)
 js/voice.js                 speech in and out with the browser's Web Speech API

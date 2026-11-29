@@ -83,7 +83,7 @@ price choice reuses the segmented control. On phones it becomes a full-screen sh
 
 Libraries load from CDNs (no build step): GSAP 3.13 with ScrollTrigger, SplitText and Flip;
 Lenis 1.3 for smooth scrolling; Motion 12 for component interactions; VueUse 12; tsParticles
-confetti; AutoAnimate; three.js r170.
+confetti; three.js r170. List animations use Vue's own `<transition-group>`.
 
 | Effect | Where | How |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ confetti; AutoAnimate; three.js r170.
 | Hover / press | Cards, rows | `v-motion` (Motion `hover`, `press`, `inView`) |
 | Magnetic buttons | Hero and confirmation actions | `v-magnetic` (`gsap.quickTo`) |
 | Count-up numbers | Hero stats | `v-count` |
-| List animations | Stop results, class grid | `v-auto-animate` (AutoAnimate) |
+| List animations | Stop results, class grid, cart, bookings | Vue's own `<transition-group name="list">` with CSS enter, leave and move classes |
 | Page and theme changes | Header, cart, details | View Transitions API; the lesson photo morphs into the details dialog |
 | Particles | The closing section | Canvas particles, paused off-screen |
 | Celebration | Booking confirmed | tsParticles confetti in Volt and Ultraviolet |

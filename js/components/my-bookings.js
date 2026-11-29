@@ -193,7 +193,7 @@ const MyBookings = {
           <button type="button" class="btn btn-volt" @click="$emit('browse')">Find a class</button>
         </status-panel>
 
-        <ul v-if="orders.length" class="booking-list" v-auto-animate>
+        <transition-group tag="ul" name="list" v-if="orders.length" class="booking-list">
           <li v-for="order in orders" :key="order._id" class="booking card">
             <header class="booking-head">
               <div>
@@ -237,7 +237,7 @@ const MyBookings = {
             </footer>
             <p v-if="payErrors[order._id]" class="form-error" role="alert">{{ payErrors[order._id] }}</p>
           </li>
-        </ul>
+        </transition-group>
 
         <form class="claim card glass" novalidate @submit.prevent="submitClaim" aria-labelledby="claim-heading">
           <div class="claim-copy">
