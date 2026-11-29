@@ -13,6 +13,13 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 - Motion libraries also come from CDNs, with no build step: GSAP (ScrollTrigger, SplitText, Flip), Lenis, Motion, VueUse, tsParticles confetti and three.js (through an import map).
 - Hosted on GitHub Pages; the API runs on Render ([questlings-backend](https://github.com/Nashia09/questlings-backend)).
 
+
+## Links
+
+- Vue.js app (this repository): https://github.com/Nashia09/questlings-frontend
+- Live on GitHub Pages: https://nashia09.github.io/questlings-frontend/
+- Express.js API: https://github.com/Nashia09/questlings-backend (all lessons: RENDER_LESSONS_URL)
+
 ## Run it locally
 
 1. Start the backend on <http://localhost:3000> (see its README).
