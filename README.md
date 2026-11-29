@@ -25,7 +25,7 @@ The Vue front end for **Questlings**, an after-school activity booking app. Pare
 1. Start the backend on <http://localhost:3000> (see its README).
 2. Serve this folder with any static server, for example the VS Code **Live Server** extension, then open the page.
 
-On `localhost` the app talks to `http://localhost:3000`. Anywhere else it uses `RENDER_URL` from `js/config.js`, which needs updating once the backend is deployed.
+On `localhost` the app talks to `http://localhost:3000`. Anywhere else (GitHub Pages) it uses `RENDER_URL` from `js/config.js`: https://m01146739-questlings.onrender.com.
 
 To use a different API while running locally, add `?api=` to the address:
 
